@@ -1,22 +1,22 @@
-# Photo Story
+# Digital Photo Album Generator AKA Photo Story
 
-Turn a folder of photos and videos into a digital album you can send to family. Photo Story runs on your computer and keeps the originals where they are.
+Turn your folder of photos and videos into a beautifully styled digital album to celebrate key moments that you can share with family and friends. Digital-Photo-Album-Generator runs on your computer and keeps the originals where they are.
 
-**Just want to use it?** Follow the [install guide](INSTALL.md).
+**To get started quickly?** Follow the [install guide](INSTALL.md).
 
-**Want help from AI?** After your draft opens, choose **Start with my story** or **Change design** and copy the prompt into Codex or Claude Code on your computer. Use your own account.
+**Want to leverage AI?** You can use AI to help capture your story and have the album generate chapters with descriptions and organize your photos accordingly. After your draft opens, choose **Start with my story** or **Change design** and copy the prompt into Codex or Claude Code on your computer. Use your own subscription account.
 
 ## Make an album
-
-1. Open **Photo Story** and choose a photo folder. The app groups your photos and opens a draft album.
-2. Choose **Edit album** to see all chapters on one scrolling page. Expand a chapter. **In album** shows what viewers will see, **All photos** lets you add more, and **Arrange** lets you set the order, captions, collages, and video or flipbook playback. To fix photos filed under the wrong chapter, go to **All photos → Move photos**. Select the batch and choose a destination chapter, or drag the group onto its heading. Photos already in the album stay included when they move.
+1. Collect all the photos and videos you want to use in a single folder
+2. Open **Photo Story** and choose the photo folder. The app groups your photos using available meta data and opens a draft album.
+3. Choose **Edit album** to see all identified chapters. Expand a chapter. **In album** shows what viewers will see, **All photos** lets you add more, and **Arrange** lets you set the order, captions, collages, and video or flipbook playback. To fix photos filed under the wrong chapter, go to **All photos → Move photos**. Select the batch and choose a destination chapter, or drag the group onto its heading. Photos already in the album stay included when they move.
 3. Save your changes and click **Preview site** to open the album in a new tab. Choose **Share album → Download ZIP**. Send that ZIP, or unzip it and double-click **Open album.html**.
 
 The album works offline. Recipients don’t need Photo Story. An exported album is a copy and stays the same when you edit the project.
 
 In the picker, open **Album files → Show album folder** to find the editable project. **Album files → Archive album** offers full-size media copies, smaller archive copies, or just the finished website. The archive stays in the project folder.
 
-**Start with your story.** On the draft, choose **Start with my story** and paste the prompt into a local Claude Code or Codex session. Describe your highlights, review the suggested chapters, and approve the draft when it’s ready. Do this before detailed editing because applying a story draft replaces the chapters and picks.
+**Start with your story.** On the draft, choose **Start with my story** and paste the prompt into a local Claude Code or Codex session. Dictate or type to describe your highlights, review the suggested chapters, and approve the draft when it’s ready. Do this before detailed editing because applying a story draft replaces the chapters and picks.
 
 ## Optional website hosting
 
