@@ -1,0 +1,88 @@
+# Photo Story
+
+Turn a folder of photos and videos into a digital album you can send to family. Photo Story runs on your computer and keeps the originals where they are.
+
+**Just want to use it?** Follow the [install guide](INSTALL.md).
+
+**Want help from AI?** After your draft opens, choose **Start with my story** or **Change design** and open **Set up AI help**. Use your own Codex or Claude Code account.
+
+## Make an album
+
+1. Open **Photo Story** and choose a photo folder. The app groups your photos and opens a draft album.
+2. Choose **Edit album** to see all chapters on one scrolling page. Expand a chapter. **In album** shows what viewers will see, **All photos** lets you add more, and **Arrange** lets you set the order, captions, collages, and video or flipbook playback. To fix photos filed under the wrong chapter, go to **All photos → Move photos**. Select the batch and choose a destination chapter, or drag the group onto its heading. Photos already in the album stay included when they move.
+3. Save your changes and click **Preview site** to open the album in a new tab. Choose **Share album → Download ZIP**. Send that ZIP, or unzip it and double-click **Open album.html**.
+
+The album works offline. Recipients don’t need Photo Story. An exported album is a copy and stays the same when you edit the project.
+
+**Start with your story.** On the draft, choose **Start with my story** and paste the prompt into a local Claude Code or Codex session. Describe your highlights, review the suggested chapters, and approve the draft when it’s ready. Do this before detailed editing because applying a story draft replaces the chapters and picks.
+
+## Optional website hosting
+
+Keep the ZIP on your computer or send it directly. To make a web link, extract it first and keep `index.html` and the `media/` folder together. Upload the exported album only. Your Photo Story project and originals stay local.
+
+- **Cloudflare Pages.** In Workers & Pages, create a [Direct Upload site](https://developers.cloudflare.com/pages/get-started/direct-upload/#drag-and-drop) and drop the exported ZIP or extracted folder into it.
+- **GitHub Pages.** Put `index.html` and `media/` at the root of a repository. In **Settings → Pages**, publish from that branch and its root. [GitHub Pages guide](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+
+These public hosting options can make the photos visible to anyone who has the link. For a family-only album, send the ZIP privately or choose a host with access controls.
+
+## Optional AI help with Codex or Claude Code
+
+1. Open **Start with my story** or **Change design** on the draft, expand **Set up AI help**, and choose the tool you already use. The desktop download contains the plugin files. Follow the steps to enable **Photo Story** once in that tool.
+2. Copy the story or design prompt into a local chat in that tool. For design, choose a starter such as **Travel magazine** or **Use my reference**, or describe your own idea. The copied prompt includes the album location and the command for this copy of the app.
+3. Review the story proposal or design preview, then approve the change. Refresh the draft to see the result.
+
+Photo Story uses your own account in Codex or Claude Code. The words you share and any file names and dates the assistant reads go to that provider. The plugin asks before the assistant looks at photo previews. The folder-to-album workflow also works without AI.
+
+**Setting up from this repository?** Claude Code can load the plugin with `claude --plugin-dir ./plugins/photo-story` for one session. For a lasting setup, run `claude plugin install photo-story --marketplace .` from this folder. For Codex, open this repository as a local project, then install **Photo Story** from **Plugins → Photo Story Tools**. You can also register the catalog with `codex plugin marketplace add .`. [Claude Code setup](https://code.claude.com/docs/en/plugins/install#add-a-marketplace) · [Codex setup](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually)
+
+## Run from source
+
+Use Python 3.11 or newer, plus FFmpeg and ffprobe on your PATH. On Windows, include Tk when installing Python if you want the graphical folder chooser.
+
+**Mac**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/photo-story
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\photo-story.exe
+```
+
+If Tk is unavailable, supply a folder directly, for example `photo-story open "/path/to/photos"`. Open a project folder (the one containing `events.yaml`) the same way. The app uses your local time zone for UTC-only dates by default. Set `PHOTO_HOME_TZ` to an IANA zone such as `America/New_York` when a shared library needs a specific zone.
+
+### Build a desktop download
+
+On each target platform, install `.[bundle]` in its Python environment and run:
+
+```sh
+python tools/build_bundle.py --media-bin "/path/to/redistributable/ffmpeg-and-ffprobe"
+```
+
+Run the build separately on macOS and Windows. Supply a platform-matched FFmpeg build with H.264 and AAC support and its redistribution notices and source information. A system FFmpeg installation is fine for source development. Test the resulting app on a machine without Python or FFmpeg installed before distributing it. Use your own signing credentials for a public download. See [FFmpeg’s redistribution guidance](https://www.ffmpeg.org/legal.html), [Apple’s notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution), and the [Windows signing guide](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options).
+
+### Demo and tests
+
+The demo generates synthetic landscape illustrations. It does not read a personal photo library.
+
+```sh
+python tools/make_demo.py ./demo-output
+photo-story open "./demo-output/Demo project"
+python -m pip install ".[test]"
+python -m playwright install chromium
+python -m pytest -q
+```
+
+Share a clean source tree. Keep private project folders and album archives out of the repository.
+
+See [release notes](RELEASE-NOTES.md) for verified behavior and the native download checklist.
+
+## License
+
+Photo Story’s source code is available under the [MIT License](LICENSE). Third-party components, including the bundled FFmpeg tools, retain their own licenses.

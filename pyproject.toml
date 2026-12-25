@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photo-story-album"
+version = "0.1.0"
+description = "Create a shareable digital album from a local folder"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "Pillow>=11.3,<13", "PyYAML>=6,<7", "ExifRead>=3,<4", "ImageHash>=4.3,<5",
+  "opencv-python-headless>=4.10,<5", "pillow-heif>=0.21,<2", "tzdata",
+  "pyobjc-framework-Cocoa>=10,<13; sys_platform == 'darwin' and python_version >= '3.10'",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "playwright>=1.52,<2"]
+bundle = ["pyinstaller>=6,<7"]
+
+[project.scripts]
+photo-story = "photo_story.__main__:main"
+
+[tool.setuptools]
+packages = ["photo_story"]
+
+[tool.setuptools.package-data]
+photo_story = ["assets/*"]

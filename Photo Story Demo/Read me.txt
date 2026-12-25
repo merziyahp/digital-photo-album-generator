@@ -1,0 +1,2 @@
+Unzip the entire folder. Open “Open album.html” in your browser.
+For hosting, upload index.html and the media folder together.

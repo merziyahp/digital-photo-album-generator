@@ -1,0 +1,168 @@
+name: Build downloads
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      create_draft:
+        description: Create a draft GitHub release using the version in pyproject.toml
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            name: Photo-Story-Mac-AppleSilicon
+          - os: macos-15-intel
+            name: Photo-Story-Mac-Intel
+          - os: windows-latest
+            name: Photo-Story-Windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install media tools (Mac)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - name: Install media tools (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --yes --no-progress
+      - run: python -m pip install ".[bundle]"
+      - name: Make test files
+        run: python tools/check_bundle.py media smoke
+
+      - name: Build (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          ffmpeg_dir="$(brew --prefix ffmpeg)/bin"
+          python tools/build_bundle.py --media-bin "$ffmpeg_dir"
+          "$ffmpeg_dir/ffmpeg" -version > ffmpeg-version.txt
+          "$ffmpeg_dir/ffmpeg" -hide_banner -L >> ffmpeg-version.txt 2>&1
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ffmpeg = Get-ChildItem -LiteralPath "$env:ChocolateyInstall\lib\ffmpeg\tools" -Recurse -File -Filter ffmpeg.exe |
+            Where-Object { Test-Path (Join-Path $_.DirectoryName 'ffprobe.exe') } |
+            Select-Object -First 1
+          if (-not $ffmpeg) { throw 'The Chocolatey FFmpeg package did not contain both media executables.' }
+          python tools/build_bundle.py --media-bin $ffmpeg.DirectoryName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $ffmpeg.FullName -version | Out-File -Encoding utf8 ffmpeg-version.txt
+          & $ffmpeg.FullName -hide_banner -L 2>&1 | Out-File -Encoding utf8 -Append ffmpeg-version.txt
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p package out
+          curl -fsSL https://www.gnu.org/licenses/gpl-3.0.txt -o package/GPL-3.0.txt
+          {
+            echo "This download includes FFmpeg and ffprobe. See the license and version information below."
+            echo "FFmpeg source: https://ffmpeg.org/download.html"
+            echo "x264 source: https://www.videolan.org/developers/x264.html"
+            echo "Mac build recipe: https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/f/ffmpeg.rb"
+            echo "Windows build: https://www.gyan.dev/ffmpeg/builds/"
+            echo
+            cat ffmpeg-version.txt
+          } > package/THIRD-PARTY-NOTICES.txt
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            ditto "dist/Photo Story.app" "package/Photo Story.app"
+            ditto -c -k package "out/${{ matrix.name }}.zip"
+          else
+            cp -R "dist/Photo Story" package/
+            (cd package && 7z a "../out/${{ matrix.name }}.zip" .)
+          fi
+
+      # Exercise the same extracted download users get, with runner media tools out of reach.
+      - name: Test the extracted download (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          ditto -x -k "out/${{ matrix.name }}.zip" verify-download
+          bundle="$PWD/verify-download/Photo Story.app/Contents"
+          plugin_setup="$bundle/Resources/ai-setup"
+          test -f "$plugin_setup/.agents/plugins/marketplace.json"
+          test -f "$plugin_setup/.claude-plugin/marketplace.json"
+          brew_root="$(brew --prefix)"
+          python_bin="$(command -v python)"
+          mv "$brew_root/Cellar" "$brew_root/Cellar.hidden"
+          mv "$brew_root/opt" "$brew_root/opt.hidden"
+          env -i HOME="$HOME" PATH=/usr/bin:/bin "$python_bin" tools/check_bundle.py run smoke "$bundle/MacOS/Photo Story"
+      - name: Test the extracted download (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath 'out/${{ matrix.name }}.zip' -DestinationPath verify-download
+          $bundle = Join-Path $PWD 'verify-download\Photo Story'
+          $pluginSetup = Join-Path $bundle '_internal\ai-setup'
+          foreach ($catalog in @('.agents\plugins\marketplace.json', '.claude-plugin\marketplace.json')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $pluginSetup $catalog) -PathType Leaf)) {
+              throw "The ZIP is missing the AI plugin catalog $catalog."
+            }
+          }
+          choco uninstall ffmpeg --yes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = (Get-Command python).Source
+          $env:PATH = "$env:SystemRoot\System32"
+          & $python tools/check_bundle.py run smoke (Join-Path $bundle 'Photo Story.exe')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/*.zip
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' || inputs.create_draft
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        if: github.ref_type != 'tag'
+      - uses: actions/setup-python@v5
+        if: github.ref_type != 'tag'
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            release_tag="$GITHUB_REF_NAME"
+            tag_args=(--verify-tag)
+          else
+            release_tag="$(python -c 'import tomllib; print("v" + tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+            git check-ref-format "refs/tags/$release_tag"
+            if git ls-remote --exit-code --refs origin "refs/tags/$release_tag" >/dev/null; then
+              echo "::error::Tag $release_tag already exists. Use that tag or bump the project version."
+              exit 1
+            else
+              status=$?
+              if [ "$status" -ne 2 ]; then exit "$status"; fi
+            fi
+            tag_args=(--target "$GITHUB_SHA")
+          fi
+          cd downloads
+          sha256sum *.zip > SHA256SUMS.txt
+          gh release create "$release_tag" *.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft "${tag_args[@]}" \
+            --title "Photo Story $release_tag" \
+            --notes "Download the ZIP for your computer. These builds may show a first-launch prompt. [Install Photo Story](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/INSTALL.md)."

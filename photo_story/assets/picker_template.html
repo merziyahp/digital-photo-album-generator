@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick the year</title>
+<style>
+:root{--bg:#141413;--panel:#1e1d1b;--ink:#efeae2;--mute:#8d877d;--line:#2d2b28;--sel:#e8b04a;--star:#f2d26b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(20,20,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font:600 17px/1 Georgia,serif;margin:0;letter-spacing:.01em}
+.stat{color:var(--mute);font-size:13px}.stat b{color:var(--ink);font-weight:600}
+header .sp{flex:1}
+button.link,button.link:hover{background:none;border:0;padding:0;font-size:12px;color:var(--mute);text-decoration:underline}button.link:hover{color:var(--ink)}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(20,20,19,.94);border-top:1px solid var(--line);padding:8px 24px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;color:var(--ink);background:#2a2825;border:1px solid #3a3733;border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{background:#34312d}button.primary{background:var(--sel);color:#1a1712;border-color:var(--sel);font-weight:600}
+main{max-width:1400px;margin:0 auto;padding:8px 24px 120px}
+section{scroll-margin-top:64px;padding:34px 0 10px;border-bottom:1px solid var(--line)}
+.eh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.eh h2{font:500 24px/1.2 Georgia,serif;margin:0}.eh .meta{color:var(--mute);font-size:13px}
+.trip{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+.hint{color:var(--mute);font-size:13px;margin:2px 0 14px}
+.grid,.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.t{position:relative;background:var(--panel);border-radius:6px;overflow:hidden;cursor:pointer;aspect-ratio:1;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .12s,opacity .12s}
+.t img{width:100%;height:100%;object-fit:cover;display:block}
+.t:not(.on){opacity:.55}.t:not(.on):hover{opacity:.85}
+.t.on{outline-color:var(--sel);opacity:1}
+.t .chk{position:absolute;top:7px;left:7px;width:22px;height:22px;border-radius:50%;border:2px solid #fff8;background:#0006;display:grid;place-items:center;font-size:13px;font-weight:700}
+.t.on .chk{background:var(--sel);border-color:var(--sel);color:#1a1712}
+.star{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;padding:0;font-size:22px;line-height:1;display:grid;place-items:center;color:#fff;background:#000a;border:2px solid #fff;box-shadow:0 1px 5px #000a;z-index:2}
+.star:hover{background:#000d;color:var(--star)}
+.star.on,.star.on:hover{background:var(--star);border-color:var(--star);color:#1a1712}
+.t .bl{position:absolute;left:6px;bottom:6px;display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:11px;background:#000a;padding:2px 6px;border-radius:4px}
+.tag.ai{background:#e8b04a33;color:#f3cf8b}
+.t .zoom{position:absolute;right:6px;bottom:6px;background:#000a;border:0;font-size:13px;padding:3px 7px}
+.more{margin-top:12px}
+.alts{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+#lb{position:fixed;inset:0;background:#000e;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#lb.open{display:flex}#lb img,#lb video{max-width:92vw;max-height:80vh}
+#lb .cap{color:var(--mute);font-size:13px}
+#lb .altrow{display:flex;gap:6px;max-width:92vw;overflow-x:auto}
+#lb .altrow img{height:70px;cursor:pointer;border:2px solid transparent;border-radius:4px}
+#lb .altrow img.cur{border-color:var(--sel)}
+#modal{position:fixed;inset:0;background:#000c;z-index:40;display:none;align-items:center;justify-content:center}#modal.open{display:flex}#modal .box{background:var(--panel);padding:24px;border-radius:10px;max-width:520px;line-height:1.5}#modal a.dl{display:inline-block;margin:12px 8px 0 0;background:var(--sel);color:#1a1712;padding:9px 14px;border-radius:6px;text-decoration:none;font-weight:600}
+.eh h2[contenteditable]{outline:none;border-bottom:1px dashed transparent;cursor:text}.eh h2[contenteditable]:hover{border-bottom-color:#555}.eh h2:focus{border-bottom-color:var(--sel)}
+#lb select{font:inherit;background:#2a2825;color:var(--ink);border:1px solid #3a3733;border-radius:6px;padding:6px}
+.tag.mv{background:#3b5a7a}
+.t .playv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000b;border:1px solid #fff5;border-radius:20px;padding:6px 14px;font-size:13px}
+.tag.new{background:#2f7d4f}.tag.gone{background:#9c3b34}
+#scan{margin:12px 24px 0;padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-size:13px;display:none;gap:12px;align-items:center;justify-content:space-between}
+#scan .dismiss{flex:none;padding:2px 8px}
+.eh .toggle{align-self:center;width:30px;padding:3px 0}section.closed .body{display:none}section.closed{padding:14px 0}section.closed .eh{margin:0}
+section.folded .photos{display:none}.fold{display:block;margin:24px 0 12px}
+.eh .grip{align-self:center;cursor:grab;background:none;border:0;padding:3px 2px;color:var(--mute)}section.above{box-shadow:0 -3px 0 var(--star)}section.below{box-shadow:0 3px 0 var(--star)}
+.eh .moveto{font:inherit;font-size:13px;background:#2a2825;color:var(--ink);border:1px solid #3a3733;border-radius:6px;padding:4px}
+.bh{margin:14px 0 4px;font:500 17px/1.2 Georgia,serif}
+.a{position:relative;background:var(--panel);border-radius:6px;overflow:hidden;cursor:grab;border:2px solid transparent;display:flex;flex-direction:column}
+.a.solo{grid-column:span 2;border-color:var(--sel)}.a.over,.ln.over,.endzone.over{outline:3px dashed var(--star)}
+.ln{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:#26231f;border:2px solid var(--star);border-radius:6px;padding:8px 10px;cursor:grab}
+.ln.auto{border-style:dashed;border-color:#6b6455}.ln .txt{flex:1;font:italic 15px Georgia,serif}.ln.quote{background:#33301f}.ln.quote .txt{font-style:normal;color:#f3cf8b}.ln button{padding:4px 8px;font-size:12px}
+.addbar{grid-column:1/-1;display:flex;gap:8px}.addbar button{font-size:12px;padding:4px 10px}
+.ln .who{font:600 13px -apple-system,sans-serif;color:#f3cf8b;outline:none;margin-right:2px}.ln .who::after{content:':'}.ln .txt[contenteditable]{outline:none;border-bottom:1px dashed #5a5448;min-width:4em}.ln .txt:focus,.ln .who:focus{border-bottom-color:var(--sel)}.ln .del{color:#d98a82;padding:4px 8px}
+.eh .hide{margin-left:auto;font-size:12px;padding:4px 10px;color:var(--mute)}section.hidden .grid,section.hidden .board{opacity:.35}section.hidden h2{text-decoration:line-through;text-decoration-color:#8d877d}section.hidden .hide{color:#1a1712;background:var(--sel);border-color:var(--sel)}
+.endzone{grid-column:1/-1;height:26px;border:1px dashed #4a4640;border-radius:6px;color:var(--mute);font-size:12px;text-align:center;line-height:24px}
+.a .pic{position:relative;height:210px}.a .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.a .num{position:absolute;top:8px;left:8px;background:#000b;border-radius:12px;padding:2px 9px;font-size:13px;font-weight:700}
+.a .ctl{display:flex;gap:4px;padding:6px;flex-wrap:wrap;align-items:center}.a .ctl button{font-size:12px;padding:5px 8px}
+.a .ctl button.on{background:var(--sel);border-color:var(--sel);color:#1a1712;font-weight:600}
+.a .pic .tags{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+@media (max-width:460px){.a.solo{grid-column:span 1}}
+#toast{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);background:#2a2825;padding:10px 16px;border-radius:8px;display:none;z-index:30}
+/*EDITOR_CSS*/
+</style></head><body>
+<header><h1 id="ptitle">Pick the year</h1>
+<span class="sp"></span><button id="rescan">Rescan</button><button id="finalize">Finalize</button><a class="stat" id="viewsite" href="_site/story/index.html" target="_blank" rel="noopener" title="Open the saved album in a new tab">Preview site</a>
+<button id="reset" class="link">Reset to suggested defaults</button><button class="primary" id="save">Save picks</button></header>
+<footer><span class="stat"><b id="sPick">0</b> picked</span><span class="stat"><b id="sStar">0</b> starred for highlights</span>
+<span class="stat">kept <b id="sAgree">–</b> of my proposals</span><span class="stat" id="sTime"></span></footer>
+<div id="scan"></div><div class="editor-shell"><aside id="chapter-list" aria-label="Chapters" hidden></aside><main id="main"></main></div>
+<div id="lb"><div id="lbMedia"></div><div class="cap" id="lbCap"></div><div class="altrow" id="lbAlts"></div><div><label class="cap">Move to event: <select id="lbMove"></select></label> <button id="lbClose">Close (Esc)</button></div></div>
+<div id="toast"></div><div id="modal"><div class="box"><b id="mtitle"></b><p id="mtext"></p><a class="dl" id="mdl" download="picks.json">Download</a><button id="mcopy">Copy to clipboard</button> <span id="mlevels"><button data-level="full">Full</button> <button data-level="archive">Archive (2400px)</button> <button data-level="none">None</button></span> <button id="mclose">Close</button></div></div>
+<script>
+const DATA = /*DATA*/null;
+const LEGACY = /*LEGACY*/null;
+const SAVED = /*SAVED*/null;   // picks.json as last saved
+let savedRevision = SAVED?.saved || '';
+const SCAN = /*SCAN*/null;     // what the last rescan found
+const MODERN = DATA.modern !== false;
+let editor = null;
+const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const APP = location.protocol.startsWith('http');
+const NEW = new Set((SCAN && SCAN.new) || []);
+const srcOf = id => (APP ? '/photos' : DATA.root) + '/' + id.split('/').map(encodeURIComponent).join('/');   // index->id map of the previous build, to carry over earlier picks
+const KEY = 'picks-' + (DATA.project || DATA.year) + '-v3';
+const FNAME = (DATA.project || 'project') + '-photopicks.json';
+ptitle.textContent = (DATA.project_title || DATA.year) + ' · Edit album'; document.title = ptitle.textContent;
+const t0 = Date.now();
+// ---- index the data: every file id -> its tile ----
+const TILE = {}, FILE2TILE = {}, ORIGIN = {};
+for (const e of DATA.events) e.items.forEach((it, i) => { TILE[it.id] = it; ORIGIN[it.id] = e.id; FILE2TILE[it.id] = it.id; it.alts.forEach(a => FILE2TILE[a.id] = it.id); });
+const EV = Object.fromEntries(DATA.events.map(e => [e.id, e]));
+function aiDefaults() { const sel = {};
+  for (const e of DATA.events) { const a = e.ai || {}; const id = i => e.items[i].id;
+    for (const k of ['pick','loop','play']) for (const i of a[k]||[]) sel[id(i)] = {on:true, role:k==='pick'?'still':k, star:false, ver:null};
+    for (const i of a.flip||[]) sel[id(i)] = {on:true, role:'flip', star:false, ver:null};
+    for (const [i,k] of Object.entries(a.ver||{})) if (sel[id(i)]) sel[id(i)].ver = e.items[i].alts[k].id;
+    for (const i of a.star||[]) { sel[id(i)] = sel[id(i)] || {on:true, role:'still', ver:null}; sel[id(i)].star = true; } }
+  return sel; }
+const AI = aiDefaults();
+function fresh() { return {sel: JSON.parse(JSON.stringify(AI)), moves:{}, titles:{}, arr:{}, texts:{}, hidden:{}, order:null}; }
+function fromSaved(P) { const st = {sel:{}, moves:{...(P.moves||{})}, titles:{...(P.title_edits||{})}, arr:{}, texts:{}, hidden:{}, order:P.event_order || null};
+  for (const id of Object.keys(AI)) st.sel[id] = {...AI[id], on:false, star:false};
+  for (const e of P.events) { if (e.hidden) st.hidden[e.id] = true; const order = [], layout = {}; let hero = null;
+    for (const x of e.picks) { const t = FILE2TILE[x.file]; if (!t) continue;
+      st.sel[t] = {on:true, role: x.role === 'flipbook' ? 'flip' : x.role, star: !!x.star, ver: x.file === t ? null : x.file};
+      order.push(t); if (x.layout) layout[t] = x.layout; if (x.hero) hero = t; }
+    const lines = e.lines_after ? e.lines_after.map(f => f == null ? null : FILE2TILE[f] || null)
+      : e.lines_at ? e.lines_at.map(q => q <= 0 ? null : order[Math.min(q, order.length) - 1] || null) : null;
+    if (!e.draft && (Object.keys(layout).length || lines)) st.arr[e.id] = {order, layout, hero, lines}; }
+  return st; }
+function load() {
+  try { const v3 = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('picks2026-v3'));
+    // the file wins over this browser when it was saved later (for example from the app, or on another day)
+    if (v3 && !(SAVED && SAVED.version >= 4 && !(v3.at >= SAVED.saved))) return remap(v3); } catch (e) {}
+  if (SAVED) return remap(fromSaved(SAVED));
+  try { const v2 = JSON.parse(localStorage.getItem('picks2026-v2'));   // carry over picks made in the previous picker
+    if (v2 && LEGACY) { const st = {sel:{}, moves:{}, titles:{}};
+      for (const [eid, m] of Object.entries(v2)) { const L = LEGACY[eid]; if (!L) continue;
+        for (const [i, v] of Object.entries(m)) { const t = L[+i]; if (!t) continue;
+          st.sel[t.id] = {on:!!v.on, role:v.role||'still', star:!!v.star, ver: v.alt!=null && t.alts[v.alt] ? t.alts[v.alt] : null}; } }
+      // tiles the old picker never touched keep my proposal
+      for (const [id, v] of Object.entries(AI)) if (!(id in st.sel)) { const oldE = Object.entries(LEGACY).find(([eid, L]) => L.some(t => t.id === id || t.alts.includes(id))); if (!oldE) st.sel[id] = v; }
+      return remap(st); } } catch (e) {}
+  return fresh(); }
+function remap(st) {  // after a rebuild, files may be regrouped: point saved state at the tile that now holds each file
+  const newChapters = {};
+  for (const [id, title] of Object.entries(st.newChapters || {})) if (!EV[id] && /^chapter-[a-z0-9-]+$/.test(id)) {
+    const event = {id, title, items:[], texts:[], files:0}; EV[id] = event; DATA.events.push(event); newChapters[id] = title;
+  }
+  const out = {sel:{}, moves:{}, titles: st.titles || {}, arr:{}, texts: st.texts || {}, hidden: st.hidden || {},
+    newChapters, order: st.order || null, at: st.at};
+  for (const [eid, a] of Object.entries(st.arr || {})) { const t = id => FILE2TILE[id];
+    out.arr[eid] = {order: (a.order||[]).map(t).filter(Boolean), layout: Object.fromEntries(Object.entries(a.layout||{}).filter(([id]) => t(id)).map(([id, v]) => [t(id), v])), hero: t(a.hero) || null, lines: a.lines ? a.lines.map(x => x == null ? null : t(x) || null) : null}; }
+  for (const [id, v] of Object.entries(st.sel || {})) { const t = FILE2TILE[id]; if (t) out.sel[t] = Object.assign(out.sel[t] || {}, v); }
+  for (const [id, ev] of Object.entries(st.moves || {})) { const t = FILE2TILE[id]; if (t && EV[ev] && ev !== ORIGIN[t]) out.moves[t] = ev; }
+  for (const id of Object.keys(AI)) if (!(id in out.sel) && !(st.sel||{})[id]) out.sel[id] = AI[id];
+  return out; }
+let S = load();
+const DEFAULT_ORDER = [...DATA.events];
+function sortEvents() {   // your order; same rule as build_site.py in_order
+  const out = (S.order || []).map(id => EV[id]).filter(Boolean);
+  DEFAULT_ORDER.forEach((e, k) => { if (out.includes(e)) return; const next = DEFAULT_ORDER.slice(k + 1).find(x => out.includes(x)); out.splice(next ? out.indexOf(next) : out.length, 0, e); });
+  out.sort((a, b) => !!a.last - !!b.last);   // Misc stays at the end
+  DATA.events.splice(0, DATA.events.length, ...out); }
+function persist() { S.at = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} stats(); editor?.dirty(); }
+function where(id) { return S.moves[id] || ORIGIN[id]; }
+function tilesOf(eid) { return Object.keys(TILE).filter(id => where(id) === eid).sort((a, b) => (TILE[a].when||'').localeCompare(TILE[b].when||'')); }
+function title(e) { return S.titles[e.id] || e.title; }
+function stats() { let p=0, st=0, kept=0; const ai = Object.keys(AI).filter(id => AI[id].role); 
+  for (const [id, v] of Object.entries(S.sel)) if (v.on) { p++; if (v.star) st++; if (AI[id] && (AI[id].on)) kept++; }
+  const aiN = Object.values(AI).filter(v => v.on).length;
+  sPick.textContent = p; sStar.textContent = st; sAgree.textContent = `${kept}/${aiN} (${Math.round(100*kept/aiN)}%)`;
+  const mins = Math.round((Date.now()-t0)/60000); sTime.textContent = mins ? `${mins} min this session` : ''; }
+function shown(id) { const v = S.sel[id]; const it = TILE[id]; if (v && v.ver) { const a = it.alts.find(a => a.id === v.ver); if (a) return a; } return it; }
+function tile(id, eid) { const it = TILE[id]; const v = S.sel[id] || {}; const sh = shown(id);
+  const d = document.createElement('div'); const multi = it.kind !== 'video' && it.alts.length;
+  d.dataset.id = id;
+  const again = () => { const y = d.getBoundingClientRect().top; rerender(eid); const n = document.querySelector(`#ev-${eid} .grid [data-id="${CSS.escape(id)}"]`); if (n) scrollBy(0, n.getBoundingClientRect().top - y); };
+  d.className = 't' + (v.on ? ' on' : '') + (it.kind === 'video' ? ' vid' : '') + (multi ? ' multi' : '');
+  if (v.on && v.role === 'flip') d.dataset.flip = JSON.stringify([it, ...it.alts].map(a => a.preview));
+  d.innerHTML = `<img loading="lazy" src="${escapeText(sh.preview)}" alt=""><span class="chk">${v.on?'✓':''}</span>
+  <button class="star ${v.on&&v.star?'on':''}" title="Highlight of the year">${v.on&&v.star?'★':'☆'}</button>
+  <div class="bl">${NEW.has(id)||it.alts.some(a=>NEW.has(a.id))?'<span class="tag new">New</span>':''}${it.missing?'<span class="tag gone">Missing</span>':''}${it.kind==='video'?`<span class="tag">Video · ${Math.round(+it.duration)}s</span>`:''}${it.alts.length?`<span class="tag">${v.on&&v.role==='flip'?'Flipbook · '+(it.alts.length+1)+' frames':'+'+it.alts.length+(it.series?' in series':' similar')}</span>`:''}${sh.whatsapp?'<span class="tag">Possibly sent later</span>':''}</div>
+  ${it.kind==='video'?'<button class="playv" title="Play with sound">▶ Play</button>':''}<button class="zoom" title="View larger / move">⤢</button>`;
+  d.onclick = () => { S.sel[id] = S.sel[id] || {on:false, role: it.kind==='video'?'loop':'still', star:false, ver:null}; S.sel[id].on = !S.sel[id].on; persist(); again(); };
+  d.querySelector('.star').onclick = ev => { ev.stopPropagation(); S.sel[id] = S.sel[id] || {role:'still', ver:null}; S.sel[id].star = !S.sel[id].star; if (S.sel[id].star) S.sel[id].on = true; persist(); again(); };
+  d.querySelector('.zoom').onclick = ev => { ev.stopPropagation(); openLB(id); };
+  const pv = d.querySelector('.playv'); if (pv) pv.onclick = ev => { ev.stopPropagation(); openLB(id); };
+  editor?.decorateTile(d, id, eid);
+  return d; }
+const open = {}, vis = {};
+// ---- arrange ----
+function defaultSolo(n, lines) {   // same rule as build_site.py default_solo
+  if (n === 1) return new Set([0]);
+  if (lines < 2 || n < 2) return new Set();
+  let k = Math.min(n, lines); if (n - k === 1) k = n;
+  return new Set(Array.from({length:k}, (_, i) => Math.floor(i * (n - 1) / (k - 1) + .5))); }
+// Claude's proposed arrangement (arr_ai) stands in until the person touches an event, and follows the picks until then
+function draftOf(eid) { const a = EV[eid].arr_ai; if (!a || (S.arr[eid] && S.arr[eid].layout)) return null;
+  const t = f => FILE2TILE[f]; return {order: (a.order||[]).map(t).filter(Boolean), solo: new Set((a.solo||[]).map(t)), hero: t(a.hero),
+    lines: a.lines_after ? a.lines_after.map(f => f == null ? null : t(f) || null) : null}; }
+function ordered(eid) { const on = tilesOf(eid).filter(id => S.sel[id] && S.sel[id].on); const d = draftOf(eid);
+  const o = (S.arr[eid] && S.arr[eid].order) || (d && d.order) || [];
+  const known = o.filter(id => on.includes(id)); const list = [...known];
+  for (const id of on.filter(id => !known.includes(id))) {      // new picks slot in by time
+    const w = TILE[id].when || ''; let at = 0; list.forEach((x, i) => { if ((TILE[x].when || '') <= w) at = i + 1; }); list.splice(at, 0, id); }
+  return o.length ? list : on; }
+function layoutOf(eid, ids) { const a = S.arr[eid]; if (a && a.layout) return Object.fromEntries(ids.map(id => [id, a.layout[id] || 'collage']));
+  const d = draftOf(eid); if (d) return Object.fromEntries(ids.map(id => [id, d.solo.has(id) ? 'solo' : 'collage']));
+  const solo = defaultSolo(ids.length, linesCount(eid)); return Object.fromEntries(ids.map((id, i) => [id, solo.has(i) ? 'solo' : 'collage'])); }
+function heroOf(eid, ids, layout) { const c = ids.filter(id => layout[id] === 'collage'); const d = draftOf(eid); const h = (S.arr[eid] && S.arr[eid].hero) || (d && d.hero);
+  return c.includes(h) ? h : (c.find(id => S.sel[id].star) || c[0]); }
+function arrange(eid, change) {   // the first change freezes this event's order and layout
+  const ids = ordered(eid); const layout = layoutOf(eid, ids); const a = {order: ids, layout, hero: heroOf(eid, ids, layout), lines: anchors(eid)};
+  S.arr[eid] = a; change(a); persist(); rerender(eid); }
+function move(eid, id, to) { arrange(eid, a => { const from = a.order.indexOf(id); if (from < 0 || to < 0 || to >= a.order.length) return; a.order.splice(to, 0, a.order.splice(from, 1)[0]); }); }
+let dragged = null;
+function arrTile(id, eid, i, layout, hero) { const it = TILE[id], v = S.sel[id], sh = shown(id); const d = document.createElement('div');
+  d.className = 'a ' + layout[id]; d.draggable = true; d.dataset.id = id;
+  const roles = it.kind === 'video' ? [['still', 'Still'], ['loop', 'Loop'], ['play', 'Play']] : it.alts.length ? [['still', 'Single'], ['flip', 'Flipbook']] : [];
+  if (v.role === 'flip') d.dataset.flip = JSON.stringify([it, ...it.alts].map(a => a.preview));
+  d.innerHTML = `<div class="pic"><img src="${sh.preview}" draggable="false"><span class="num">${i + 1}</span>
+    <button class="star ${v.star ? 'on' : ''}" title="Highlight of the year" aria-pressed="${!!v.star}">${v.star?'★':'☆'}</button>
+    <div class="tags">${it.missing ? '<span class="tag gone">Missing</span>' : ''}</div></div>
+    <div class="ctl"><button class="left" title="Move earlier">◀</button><button class="right" title="Move later">▶</button>
+    <button class="own ${layout[id] === 'solo' ? 'on' : ''}">On its own</button><button class="col ${layout[id] === 'collage' ? 'on' : ''}">Collage</button>
+    ${layout[id] === 'collage' ? `<button class="hero ${hero === id ? 'on' : ''}">${hero === id ? 'Hero' : 'Make hero'}</button>` : ''}</div>
+    ${roles.length ? `<div class="ctl roles">${roles.map(([r, label]) => `<button data-r="${r}" class="${(v.role || 'still') === r ? 'on' : ''}">${label}</button>`).join('')}</div>` : ''}`;
+  d.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { v.role = b.dataset.r; persist(); rerender(eid); });
+  d.querySelector('.left').onclick = () => move(eid, id, i - 1); d.querySelector('.right').onclick = () => move(eid, id, i + 1);
+  d.querySelector('.own').onclick = () => arrange(eid, a => a.layout[id] = 'solo'); d.querySelector('.col').onclick = () => arrange(eid, a => a.layout[id] = 'collage');
+  const h = d.querySelector('.hero'); if (h) h.onclick = () => arrange(eid, a => a.hero = id);
+  d.querySelector('.star').onclick = () => { v.star = !v.star; persist(); rerender(eid); };
+  d.querySelector('.pic img').onclick = () => openLB(id);
+  d.ondragstart = ev => { dragged = {id, eid}; ev.dataTransfer.setData('text/plain', id); };
+  d.ondragover = ev => { if (dragged && dragged.eid === eid) { ev.preventDefault(); d.classList.add('over'); } };
+  d.ondragleave = () => d.classList.remove('over');
+  d.ondrop = ev => { ev.preventDefault(); if (dragged && dragged.eid === eid) { if (dragged.line != null) placeLine(eid, dragged.line, i); else move(eid, dragged.id, i); } dragged = null; };
+  return d; }
+// narration lines: a line sits before the photo at its position (0 = before the first, n = after the last)
+const textsOf = eid => (S.texts && S.texts[eid]) || EV[eid].texts;
+const linesCount = eid => textsOf(eid).filter(t => t.kind === 'line').length;
+function editTexts(eid, fn) {      // a change to the words; the anchors that tie text to photos keep up with it
+  const cur = textsOf(eid).map(t => ({...t})), an = anchors(eid) ? [...anchors(eid)] : null; fn(cur, an);
+  S.texts = S.texts || {}; S.texts[eid] = cur;
+  if (an) arrange(eid, a => { a.lines = an; }); else { persist(); rerender(eid); } }
+function anchors(eid) { const a = S.arr[eid]; if (a && a.lines) return a.lines; const d = draftOf(eid); return d && d.lines || null; }
+function linePos(eid, n) { const items = textsOf(eid), L = items.length, ids = ordered(eid), an = anchors(eid), NL = linesCount(eid);
+  if (!an) { let li = 0; return items.map(it => it.kind === 'line' ? (n ? Math.floor(li++ * n / NL) : 0) : n); }   // lines spread out, quotes at the end
+  return Array.from({length: L}, (_, j) => { const x = an[j]; if (x == null) return an.length > j && x === null ? 0 : n;   // null = the start; missing = the end
+    const i = ids.indexOf(x); if (i >= 0) return i + 1; const w = TILE[x]?.when || '';     // its photo is no longer picked: stay after the last earlier one
+    let at = 0; ids.forEach((y, k) => { if (w && (TILE[y].when || '') <= w) at = k + 1; }); return at; }); }
+function placeLine(eid, j, p) { const ids = ordered(eid), n = ids.length;
+  arrange(eid, a => { const cur = linePos(eid, n); cur[j] = Math.min(n, Math.max(0, p)); a.lines = cur.map(q => q <= 0 ? null : ids[q - 1]); }); }
+function lineCard(eid, j, p, n) { const d = document.createElement('div'); const touched = !!(S.arr[eid] && S.arr[eid].lines); const proposed = !touched && !!anchors(eid);
+  d.className = 'ln' + (touched || proposed ? '' : ' auto'); d.draggable = true; d.title = touched ? 'Drag to move this line' : proposed ? 'My suggestion. Drag or use the arrows to change it.' : 'Placed automatically. Drag or use the arrows to place it yourself.';
+  d.innerHTML = `<button class="up" title="Move before the previous photo">◀</button><button class="dn" title="Move after the next photo">▶</button><span class="txt"></span>`;   // text cards
+  const it = textsOf(eid)[j]; if (it.kind === 'quote') d.classList.add('quote');
+  const txt = d.querySelector('.txt'), edit = (el, apply) => { if (!APP) return; el.contentEditable = 'plaintext-only'; el.spellcheck = true; el.draggable = false;
+    el.onfocus = () => { d.draggable = false; }; el.onblur = () => { d.draggable = true; const v = el.textContent.replace(/\s+/g, ' ').trim(); if (v && v !== el.dataset.was) { const c = textsOf(eid).map(t => ({...t})); apply(c[j], v); S.texts = S.texts || {}; S.texts[eid] = c; el.textContent = el.dataset.was = v; persist(); } else el.textContent = el.dataset.was; };   // no redraw: it would swallow the next click
+    el.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } }; };
+  if (it.kind === 'quote') { const who = document.createElement('span'); who.className = 'who'; who.textContent = it.who; who.dataset.was = it.who; txt.before(who); edit(who, (t, v) => t.who = v.toLowerCase()); }
+  txt.textContent = it.text; txt.dataset.was = it.text; edit(txt, (t, v) => t.text = v);
+  if (APP) { const x = document.createElement('button'); x.className = 'del'; x.title = 'Delete this text'; x.textContent = '✕'; x.onclick = () => editTexts(eid, (c, an) => { c.splice(j, 1); if (an) an.splice(j, 1); }); d.append(x); }
+  d.querySelector('.up').onclick = () => placeLine(eid, j, p - 1); d.querySelector('.dn').onclick = () => placeLine(eid, j, p + 1);
+  d.ondragstart = ev => { dragged = {eid, line: j}; ev.dataTransfer.setData('text/plain', 'line'); };
+  d.ondragover = ev => { if (dragged && dragged.eid === eid && dragged.line != null) { ev.preventDefault(); d.classList.add('over'); } };
+  d.ondragleave = () => d.classList.remove('over');
+  d.ondrop = ev => { ev.preventDefault(); if (dragged && dragged.line != null) placeLine(eid, dragged.line, p); dragged = null; };
+  return d; }
+function renderArrange(eid, sec, g) { const ids = ordered(eid), layout = layoutOf(eid, ids), hero = heroOf(eid, ids, layout);
+  const pos = linePos(eid, ids.length);
+  if (APP) { const bar = document.createElement('div'); bar.className = 'addbar'; bar.innerHTML = '<button class="addline">+ Line</button><button class="addquote">+ Quote</button>';
+    const add = kind => editTexts(eid, (c, an) => { c.push({kind, text: 'New ' + (kind === 'quote' ? 'quote' : 'line'), who: DATA.speaker}); if (an) an.push(ids.length ? ids[ids.length - 1] : null); S.focus = [eid, c.length - 1]; });
+    bar.querySelector('.addline').onclick = () => add('line'); bar.querySelector('.addquote').onclick = () => add('quote'); g.appendChild(bar); }
+  const linesAt = p => pos.map((q, j) => q === p ? j : -1).filter(j => j >= 0).forEach(j => g.appendChild(lineCard(eid, j, p, ids.length)));
+  ids.forEach((id, i) => { linesAt(i); g.appendChild(arrTile(id, eid, i, layout, hero)); });
+  linesAt(ids.length);
+  if (S.focus && S.focus[0] === eid) { const c = g.querySelectorAll('.ln')[S.focus[1]]; S.focus = null; if (c) { const t = c.querySelector('.txt'); t.focus(); document.getSelection().selectAllChildren(t); } }
+  if (pos.length) { const z = document.createElement('div'); z.className = 'endzone'; z.textContent = 'drop a line here to end the event on it';
+    z.ondragover = ev => { if (dragged && dragged.line != null) { ev.preventDefault(); z.classList.add('over'); } }; z.ondragleave = () => z.classList.remove('over');
+    z.ondrop = ev => { ev.preventDefault(); if (dragged && dragged.line != null) placeLine(eid, dragged.line, ids.length); dragged = null; }; g.appendChild(z); }
+  const own = ids.filter(id => layout[id] === 'solo').length;
+  sec.querySelector('.bcnt').textContent = (ids.length ? `${own} on their own · ${ids.length - own} in the collage` : 'nothing picked') + (draftOf(eid) ? ' · my arrangement' : ''); }
+const folded = eid => { try { return !!localStorage.getItem(KEY + '-fold-' + eid); } catch (e) { return false; } };
+function fold(eid, f) { const s = document.getElementById('ev-' + eid); s.classList.toggle('folded', f);
+  const b = s.querySelector('.fold'); b.textContent = f ? '▸ Show photo selector' : '▾ Hide photo selector'; b.setAttribute('aria-expanded', !f); }
+function openEvent(eid, scroll) {   // one event is open at a time: its photos, with its arrangement underneath
+  for (const e of DATA.events) { const s = document.getElementById('ev-' + e.id), o = e.id === eid; s.classList.toggle('closed', !o);
+    const t = s.querySelector('.toggle'); t.textContent = MODERN ? '' : o ? '▾' : '▸'; t.setAttribute('aria-expanded', o);
+    t.setAttribute('aria-label', (o ? 'Hide photos for ' : 'Show photos for ') + title(e)); }
+  try { localStorage.setItem(KEY + '-open', eid || ''); } catch (e) {}
+  if (scroll) history.replaceState(null, '', eid ? '#ev-' + eid : location.pathname + location.search);   // not on first load: it would jump the page
+  editor?.open(eid);
+  if (eid && scroll) document.getElementById('ev-' + eid).scrollIntoView(); }
+function rerender(eid) { const e = EV[eid]; { const h = !!(S.hidden && S.hidden[eid]); const sec = document.getElementById('ev-' + eid);
+  sec.classList.toggle('hidden', h); sec.querySelector('.hide').textContent = h ? 'Hidden from site. Show' : 'Hide from site';
+ } const sec = document.getElementById('ev-' + eid); const g = sec.querySelector('.grid'), board = sec.querySelector('.board'); g.innerHTML = ''; board.innerHTML = '';
+  const ids = tilesOf(eid);
+  if (editor) {
+    sec.querySelector('.cnt').textContent = `${ids.filter(id => S.sel[id]?.on).length} in album · ${ids.length} moments`;
+    if (sec.classList.contains('closed')) return;
+    const view = editor.render(eid, sec, ids);
+    for (const id of view.photos) g.appendChild(tile(id, eid));
+    if (view.arrange) renderArrange(eid, sec, board);
+    return;
+  }
+  if (!vis[eid]) { let extra = 0; vis[eid] = new Set(ids.filter(id => (S.sel[id]&&S.sel[id].on) || AI[id] || S.moves[id] || NEW.has(id) || TILE[id].missing || ids.length <= 16 || ++extra <= 8)); }
+  const list = open[eid] ? ids : ids.filter(id => vis[eid].has(id) || S.moves[id]);
+  for (const id of list) g.appendChild(tile(id, eid));
+  const hidden = ids.length - list.length; const mb = sec.querySelector('.more'); mb.style.display = hidden > 0 ? '' : 'none'; mb.textContent = `Show ${hidden} more`;
+  const on = ids.filter(id => S.sel[id] && S.sel[id].on).length; sec.querySelector('.cnt').textContent = `${on} picked · ${ids.length} tiles`;
+  renderArrange(eid, sec, board); }
+const TRIPS = DATA.trips || {};
+function placeSections() {   // sections in your order, each trip named above its first event
+  sortEvents(); const seen = new Set();
+  for (const e of DATA.events) { const s = document.getElementById('ev-' + e.id); main.appendChild(s);
+    const t = s.querySelector('.trip'); if (t) t.hidden = seen.has(e.trip); seen.add(e.trip); }
+  editor?.navigation(); }
+function moveEvent(id, to, after) { if (id === to) return;
+  const ids = DATA.events.map(e => e.id).filter(x => x !== id); ids.splice(ids.indexOf(to) + (after ? 1 : 0), 0, id); S.order = ids; persist(); placeSections(); }
+let movingEvent = null;
+addEventListener('dragover', ev => {   // the page follows while you drag an event toward the top or bottom
+  if (!movingEvent) return; ev.preventDefault();
+  if (ev.clientY < 110) scrollBy(0, -28); else if (ev.clientY > innerHeight - 90) scrollBy(0, 28); });
+function build() { sortEvents(); main.querySelectorAll('section').forEach(section => section.remove());
+  for (const e of DATA.events) { const s = document.createElement('section'); s.id = 'ev-' + e.id;
+    const trip = e.trip ? `<div class="trip">${escapeText(TRIPS[e.trip] || e.trip)}</div>` : '';
+    const w = e.items[0] && e.items[0].when; const d = w && !e.last ? new Date(w).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
+    s.innerHTML = `${trip}<div class="eh"><button class="grip" draggable="true" title="Drag to move this event, or click to choose where it goes" aria-label="Move this event">⠿</button><select class="moveto" hidden></select><button class="toggle" title="Open or close this event"></button><h2 contenteditable="true" spellcheck="false" title="Click to edit the title"></h2><span class="meta">${d ? d + ' · ' : ''}<span class="cnt"></span></span><button class="hide"></button></div>
+    <div class="body"><div class="hint">${e.max_picks?`Keep it to ${escapeText(e.max_picks)}. `:''}${e.memory?'Memory: '+escapeText(e.memory):''}</div><h3 class="bh">Arrangement</h3><div class="hint bcnt"></div><div class="board"></div><button class="fold"></button><div class="photos"><div class="grid"></div><button class="more"></button></div></div>`;
+    const grip = s.querySelector('.grip'), below = ev => { const r = s.getBoundingClientRect(); return ev.clientY > r.top + r.height / 2; }, mark = c => { s.classList.remove('above', 'below'); if (c) s.classList.add(c); };
+    const to = s.querySelector('.moveto');
+    grip.onclick = () => { if (!to.hidden) { to.hidden = true; return; }
+      to.replaceChildren(new Option('Move after…', '-'), new Option('(the start)', ''), ...DATA.events.filter(x => x !== e && !x.last).map(x => new Option(title(x).slice(0, 48), x.id))); to.hidden = false; to.focus(); };
+    to.onchange = () => { const v = to.value; to.hidden = true; if (v === '-') return; const first = DATA.events.find(x => x !== e); moveEvent(e.id, v || first.id, !!v); s.scrollIntoView(); };
+    grip.ondragstart = ev => { movingEvent = e.id; ev.dataTransfer.setData('text/plain', e.id); };
+    grip.ondragend = () => { movingEvent = null; document.querySelectorAll('section.above, section.below').forEach(x => x.classList.remove('above', 'below')); };
+    grip.onkeydown = ev => { const step = {ArrowUp:-1, ArrowDown:1}[ev.key]; if (!step) return; ev.preventDefault(); const t = DATA.events[DATA.events.indexOf(e) + step]; if (t) { moveEvent(e.id, t.id, step > 0); grip.focus(); } };
+    s.addEventListener('dragover', ev => { if (movingEvent && movingEvent !== e.id) { ev.preventDefault(); mark(below(ev) ? 'below' : 'above'); } });
+    s.addEventListener('dragleave', () => mark());
+    s.addEventListener('drop', ev => { if (!movingEvent) return; ev.preventDefault(); const after = below(ev); mark(); moveEvent(movingEvent, e.id, after); movingEvent = null; });
+    s.querySelector('.fold').onclick = () => { let f = false; try { f = !folded(e.id); localStorage.setItem(KEY + '-fold-' + e.id, f ? '1' : ''); } catch (x) {} fold(e.id, f); };
+    s.querySelector('.toggle').onclick = () => openEvent(s.classList.contains('closed') ? e.id : null, true);
+    const h = s.querySelector('h2'); h.textContent = title(e);
+    h.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); h.blur(); } };
+    h.onblur = () => { const t = h.textContent.trim(); if (t && t !== e.title) S.titles[e.id] = t; else { delete S.titles[e.id]; h.textContent = e.title; } persist(); rerender(e.id); editor?.navigation(); };
+    s.querySelector('.hide').onclick = () => { S.hidden = S.hidden || {}; if (S.hidden[e.id]) delete S.hidden[e.id]; else S.hidden[e.id] = true; persist(); rerender(e.id); };
+    s.querySelector('.more').onclick = () => { open[e.id] = true; rerender(e.id); };
+    if (editor) { s.classList.add('closed'); editor.setupChapter(s, e.id); }
+    main.appendChild(s);
+  }
+  placeSections();
+  for (const e of DATA.events) { rerender(e.id); fold(e.id, folded(e.id)); }
+  lbMove.replaceChildren(...DATA.events.map(e => new Option(title(e), e.id))); stats(); }
+let lbId = null;
+function openLB(id) { lbId = id; const it = TILE[id]; const v = S.sel[id] || {}; const sh = shown(id);
+  lbMedia.innerHTML = sh.kind === 'video' ? `<video src="${srcOf(sh.id)}" controls autoplay playsinline poster="${sh.preview}"></video>` : `<img src="${sh.preview}">`;
+  lbCap.textContent = `${sh.kind==='video' ? Math.round(+sh.duration)+'s video · ' : ''}${sh.id.split('/').pop()} · ${sh.when || 'no date'}${sh.whatsapp ? ' · WhatsApp copy' : ''}${it.alts.length ? ' · pick a version below' : ''}`;
+  lbAlts.innerHTML = ''; if (it.alts.length) [it, ...it.alts].forEach(a => { const im = document.createElement('img'); im.src = a.preview;
+    if ((v.ver || it.id) === a.id) im.className = 'cur';
+    im.onclick = () => { S.sel[id] = S.sel[id] || {on:true, role:'still', star:false}; S.sel[id].ver = a.id === it.id ? null : a.id; S.sel[id].on = true; persist(); rerender(where(id)); openLB(id); }; lbAlts.appendChild(im); });
+  lbMove.replaceChildren(...DATA.events.map(e => new Option(title(e), e.id))); lbMove.value = where(id);
+  lb.classList.add('open'); }
+lbMove.onchange = () => { const from = where(lbId), to = lbMove.value; if (to === ORIGIN[lbId]) delete S.moves[lbId]; else S.moves[lbId] = to; persist(); rerender(from); rerender(to); toast('Moved to ' + title(EV[to])); };
+function closeLB() { const v = lbMedia.querySelector('video'); if (v) v.pause(); lb.classList.remove('open'); lbMedia.innerHTML = ''; }
+lbClose.onclick = closeLB; lb.onclick = ev => { if (ev.target === lb) closeLB(); }; document.onkeydown = ev => { if (ev.key === 'Escape') { closeLB(); modal.classList.remove('open'); } };
+reset.onclick = () => { if (confirm('Discard all your changes (picks, titles, moves, order) and go back to the suggested defaults?')) { S = fresh(); persist(); placeSections(); for (const e of DATA.events) rerender(e.id); } };
+function output() { const moves = editor ? editor.fileMoves() : S.moves; const out = {project: DATA.project, year: DATA.year, version: 4, saved: new Date().toISOString(), base_saved: savedRevision, events: [], moves, new_chapters: S.newChapters, title_edits: S.titles, event_order: S.order ? DATA.events.map(e => e.id) : undefined};
+  for (const e of DATA.events) { const picks = [];
+    const ids = ordered(e.id), touched = !!(S.arr[e.id] && S.arr[e.id].layout), arranged = touched || !!draftOf(e.id), layout = layoutOf(e.id, ids), hero = heroOf(e.id, ids, layout);
+    for (const id of ids) { const v = S.sel[id]; const it = TILE[id]; const f = shown(id);
+      picks.push({file: f.id, kind: f.kind, role: f.kind === 'video' ? v.role : (v.role === 'flip' ? 'flipbook' : 'still'), frames: v.role === 'flip' ? [it, ...it.alts].map(a => a.id) : undefined,
+        star: !!v.star, proposed_by_claude: !!AI[id], version_swapped: !!v.ver, moved_from: S.moves[id] ? ORIGIN[id] : undefined,
+        layout: arranged ? layout[id] : undefined, hero: arranged && hero === id ? true : undefined}); }
+    out.events.push({id: e.id, title: title(e), trip: e.trip || null, picks, hidden: S.hidden && S.hidden[e.id] ? true : undefined, texts: S.texts && S.texts[e.id] ? S.texts[e.id] : undefined, draft: arranged && !touched ? true : undefined, lines_after: anchors(e.id) ? linePos(e.id, ids.length).map(q => q <= 0 ? null : shown(ids[q - 1]).id) : undefined}); }
+  const aiOn = Object.keys(AI).filter(id => AI[id].on); out.agreement = {claude_proposed: aiOn.length, kept: aiOn.filter(id => S.sel[id] && S.sel[id].on).length, total_picked: Object.values(S.sel).filter(v => v.on).length};
+  return JSON.stringify(out, null, 1); }
+function toast(t) { const x = document.getElementById('toast'); x.textContent = t; x.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => x.style.display = 'none', 3000); }
+function dialog(heading, text, {download, levels} = {}) { mtitle.textContent = heading; mtext.textContent = text;
+  mdl.style.display = mcopy.style.display = download ? '' : 'none'; mlevels.style.display = levels ? '' : 'none'; modal.classList.add('open'); }
+async function api(path, body) { const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json', 'X-Photo-Story':'1'}, body: JSON.stringify(body || {})});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }
+let busy = false;
+async function job(label, fn) { if (busy) return; busy = true; dialog(label, 'Working. Keep this tab open.');
+  try { await fn(); } catch (e) { dialog('That did not work', e.message); } finally { busy = false; } }
+const needApp = what => dialog(what + ' needs the app', 'This page is open as a file. In the photo-story folder run: .venv/bin/python story.py serve ' + DATA.project + '  then use the address it prints. Picking works either way.');
+save.onclick = () => { const txt = output();
+  if (APP) return job('Saving', async () => { const changed = Object.keys(S.moves).length || Object.keys(S.titles).length;
+    const r = await api('/api/save', JSON.parse(txt)); const edited = Object.keys(S.texts || {}).length; S.texts = {}; savedRevision = S.at = JSON.parse(txt).saved; localStorage.setItem(KEY, JSON.stringify(S));
+    editor?.saved();
+    if (changed || edited || Object.keys(S.newChapters || {}).length) {
+      S.newChapters = {}; localStorage.setItem(KEY, JSON.stringify(S)); location.reload();
+    } else dialog('Saved', 'The album draft is up to date.'); });
+  mdl.href = URL.createObjectURL(new Blob([txt], {type: 'application/json'})); mdl.download = 'picks.json'; mdl.textContent = 'Download picks.json';
+  mcopy.onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Copied'); } catch (e) { toast('Copy blocked: use Download'); } };
+  dialog('Save your picks', 'Download picks.json and put it in the project folder, replacing the old one. Or run the app and Save goes straight there.', {download:true}); };
+rescan.onclick = () => { if (!APP) return needApp('Rescan');
+  job('Rescanning the photo folder', async () => { await api('/api/rescan'); location.reload(); }); };
+finalize.onclick = () => { if (!APP) return needApp('Finalize');
+  dialog('Finalize', 'Builds the site you share, without the draft label or links back here. It works whichever button you choose. The buttons only decide whether to also save an extra backup of the photos and videos it uses. Full: exact copies. Archive: smaller copies, up to 2400px. None: no backup, which is fine while your photo folder is still there. Your photo folder is not changed.', {levels:true}); };
+mlevels.onclick = ev => { const level = ev.target.dataset.level; if (!level) return;
+  job('Finalizing', async () => { await api('/api/save', JSON.parse(output())); const r = await api('/api/finalize', {level});
+    dialog('Finalized', r.files + ' files used, level ' + r.level + '. The site is in _site/story. Saving picks again turns it back into a draft.'); }); };
+mclose.onclick = () => modal.classList.remove('open');
+function showScan() { if (!SCAN || !(SCAN.new.length || SCAN.missing.length)) return;
+  const sig = JSON.stringify([SCAN.new, SCAN.missing]);   // dismissing hides this news, not the next
+  try { if (localStorage.getItem(KEY + '-scan') === sig) return; } catch (e) {}
+  scan.style.display = 'flex';
+  const text = document.createElement('span'); text.textContent = `Last rescan: ${SCAN.new.length} new, ${SCAN.missing.length} missing.` + (SCAN.missing.length ? ' Missing: ' + SCAN.missing.join(', ') : '');
+  const x = document.createElement('button'); x.className = 'dismiss'; x.title = 'Dismiss'; x.setAttribute('aria-label', 'Dismiss'); x.textContent = '✕';
+  x.onclick = () => { scan.style.display = 'none'; try { localStorage.setItem(KEY + '-scan', sig); } catch (e) {} };
+  scan.replaceChildren(text, x); }
+let fb = 0; setInterval(() => { fb++; document.querySelectorAll('.t[data-flip], .a[data-flip]').forEach(t => { const f = JSON.parse(t.dataset.flip); t.querySelector('img').src = f[fb % f.length]; }); }, 550);
+/*EDITOR_JS*/
+build();
+const help = document.createElement('p'); help.className = 'hint';
+help.textContent = 'Open an event and tap photos below to add them to the arrangement above. Drag to reorder, or use the arrows. The page follows this order. The collage appears where its first photo sits. The text cards are the narration lines and quotes from story.md: drag one between photos to place it. Dashed means placed automatically.';
+if (!editor) main.prepend(help); showScan();
+const fromAddress = () => EV[location.hash.slice(4)] ? location.hash.slice(4) : null;
+window.onhashchange = () => { if (fromAddress()) openEvent(fromAddress(), true); };
+if (fromAddress()) { const id = fromAddress(); openEvent(id, false); requestAnimationFrame(() => document.getElementById('ev-' + id).scrollIntoView()); }
+else { let last = null; try { last = localStorage.getItem(KEY + '-open'); } catch (e) {}
+  const first = MODERN ? DATA.events.find(e => !S.hidden[e.id] && tilesOf(e.id).some(id => S.sel[id]?.on)) : null;
+  openEvent(last === '' ? null : EV[last] ? last : (first || DATA.events[0])?.id, false); }
+</script></body></html>

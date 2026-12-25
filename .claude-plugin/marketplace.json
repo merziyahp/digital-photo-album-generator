@@ -1,0 +1,6 @@
+{
+  "name": "photo-story-tools",
+  "description": "Local tools for making and designing digital photo albums.",
+  "owner": {"name": "Photo Story"},
+  "plugins": [{"name": "photo-story", "source": "./plugins/photo-story", "description": "Design local photo albums."}]
+}

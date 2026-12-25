@@ -1,0 +1,244 @@
+<style>
+  .draft-tools { position:sticky; top:0; z-index:12; display:flex; justify-content:space-between; align-items:center;
+    gap:.6rem; flex-wrap:wrap; padding:12px 16px; background:#fffdf8; color:#292621;
+    border-bottom:1px solid #c6bfb3; font:600 .9rem/1.4 system-ui,sans-serif; }
+  .draft-tools nav { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .draft-tools button,.draft-tools a,.draft-panel button { color:#26231d; padding:.46rem .7rem; min-height:2.5rem; font:inherit;
+    background:white; border:1px solid #b8b2a9; border-radius:6px; text-decoration:none; cursor:pointer; }
+  .draft-tools .action { background:#263f54; border-color:#263f54; color:white; }
+  .draft-tools :focus-visible,.draft-panel :focus-visible { outline:3px solid #2b5a84; outline-offset:2px; }
+  .draft-panel { position:relative; z-index:11; max-width:59rem; margin:1rem auto; padding:1rem; background:#fffdf8;
+    color:#292621; border:1px solid #c6bfb3; font:1rem/1.5 system-ui,sans-serif; }
+  .draft-panel p { margin:.5rem 0; }
+  .draft-panel textarea { display:block; width:100%; min-height:7rem; margin:.5rem 0; }
+  #design-example,.ai-guide select,.ai-guide input { display:block; max-width:100%; min-height:2.5rem; margin:.3rem 0 .75rem; padding:.35rem .55rem;
+    background:white; color:#26231d; border:1px solid #b8b2a9; border-radius:6px; font:inherit; }
+  #design-prompt { box-sizing:border-box; min-height:9rem; padding:.55rem; font:inherit; }
+  .draft-panel button:disabled { opacity:.6; cursor:default; }
+  .ai-guide { border-top:1px solid #c6bfb3; border-bottom:1px solid #c6bfb3; margin:.85rem 0; padding:.65rem 0; }
+  .ai-guide summary { cursor:pointer; font-weight:600; }
+  .ai-guide ol { margin:.5rem 0; padding-inline-start:1.4rem; }
+  .ai-guide input { box-sizing:border-box; width:min(100%, 42rem); }
+  .ai-guide details { margin:.65rem 0; }
+  [hidden] { display:none !important; }
+  @media(max-width:640px) { .draft-panel { margin:1rem; } }
+  @media(min-width:960px) { .draft-tools { padding-inline:calc((100% - 59rem)/2); } }
+</style>
+<div class="draft-tools" id="draft-tools" hidden>
+  <span>Album draft</span>
+  <nav aria-label="Album actions">
+    <a href="/picker.html">Edit album</a>
+    <button id="open-story" type="button" aria-controls="story-panel" aria-expanded="false">Start with my story</button>
+    <button id="open-design" type="button" aria-controls="design-panel" aria-expanded="false">Change design</button>
+    <button class="action" id="share-album" type="button">Share album</button>
+  </nav>
+</div>
+<section class="draft-panel" id="story-panel" aria-label="Start with my story" hidden>
+  <strong>Tell an AI about your year, and get a draft of the highlights</strong>
+  <p>Use Claude Code or Codex on this computer to suggest chapters and photos from the highlights you share. Applying a story draft replaces your chapters and picks, so try it before editing.</p>
+  <div data-ai-setup></div>
+  <label for="story-prompt">Story prompt</label>
+  <textarea id="story-prompt" readonly></textarea>
+  <button id="copy-story" type="button" disabled>Copy story prompt</button>
+  <p id="story-status" role="status"></p>
+</section>
+<section class="draft-panel" id="design-panel" aria-label="Change design" hidden>
+  <strong>Try a different look</strong>
+  <p>Pick an example or start with your own idea. Copy the prompt into Claude Code or Codex and make the wording your own.</p>
+  <div data-ai-setup></div>
+  <label for="design-example">Start with</label>
+  <select id="design-example" disabled>
+    <option value="Ask how I want the album to feel and what I’d like to change. Help me put it into words if I’m unsure.">My own idea</option>
+    <option value="Make it feel like a travel magazine. Give the strongest photos more room, use simple frames, and make the chapter openings bolder.">Travel magazine</option>
+    <option value="Make it feel like a handmade family scrapbook. Try warm paper, photo-print borders, and handwritten chapter titles. Keep the captions easy to read.">Family scrapbook</option>
+    <option value="Make it feel like a quiet photo gallery. Use a neutral background, leave space around the photos, and keep the typography understated.">Quiet photo gallery</option>
+    <option value="I’ll attach a screenshot or share a link. Ask what I like about it, then use those details as inspiration for this album.">Use my reference</option>
+  </select>
+  <label for="design-prompt">Design prompt</label>
+  <textarea id="design-prompt" readonly></textarea>
+  <button id="copy-design" type="button" disabled>Copy design prompt</button>
+  <a id="open-design-preview" href="/_site/design-preview/index.html" target="_blank" rel="noopener" hidden>View proposed design</a>
+  <button id="apply-design" type="button" hidden>Apply proposed design</button>
+  <button id="restore-design" type="button" hidden>Restore previous design</button>
+  <p id="design-status" role="status"></p>
+</section>
+<section class="draft-panel" id="share-panel" hidden aria-live="polite">
+  <strong>Download your album</strong>
+  <p id="export-status"></p>
+  <a id="download-album" hidden>Download ZIP</a>
+  <button id="export-without" type="button" hidden>Download without missing photos</button>
+</section>
+<template id="ai-setup-guide">
+  <details class="ai-guide">
+    <summary>Set up AI help</summary>
+    <p>Install the Photo Story plugin once in the AI tool you use on this computer. Your own account handles AI usage.</p>
+    <p data-unavailable hidden>Plugin setup files are missing from this copy. Open Photo Story from the downloaded desktop app or from the full source folder to set up the plugin.</p>
+    <div data-setup-options hidden>
+      <label>Which tool do you use?
+        <select data-ai-host>
+          <option value="">Choose an AI tool</option>
+          <option value="codex">Codex</option>
+          <option value="claude">Claude Code</option>
+        </select>
+      </label>
+      <div data-ai-steps="codex" hidden>
+        <ol>
+          <li>In the Codex desktop app, open the plugin setup folder below as a local project.</li>
+          <li>Open <strong>Plugins → Photo Story Tools</strong> and install <strong>Photo Story</strong>. Restart the app if the catalog does not appear.</li>
+        </ol>
+        <label>Plugin setup folder <input data-value="folder" readonly></label>
+        <button type="button" data-copy="folder">Copy setup folder</button>
+        <details>
+          <summary>Set up with a command instead</summary>
+          <p>Run this command in <span data-terminal></span>, then install Photo Story from the Plugins menu in Codex.</p>
+          <label>Codex setup command <input data-value="codex" readonly></label>
+          <button type="button" data-copy="codex">Copy Codex command</button>
+        </details>
+      </div>
+      <div data-ai-steps="claude" hidden>
+        <p>If Claude Code is already installed, run this one-time setup command in <span data-terminal></span>. Then open a local Claude Code session.</p>
+        <label>Claude Code setup command <input data-value="claude" readonly></label>
+        <button type="button" data-copy="claude">Copy Claude Code command</button>
+      </div>
+      <div data-ai-next hidden>
+        <p>Start a local chat in your AI tool and paste the prompt below. If it asks you to choose a project, use your album folder.</p>
+        <label>Album folder <input data-value="project" readonly></label>
+        <button type="button" data-copy="project">Copy album folder</button>
+        <p>Your prompt goes to the AI service you choose. The plugin asks before looking at photos. Refresh this draft when the AI has finished.</p>
+      </div>
+      <p data-ai-status role="status"></p>
+    </div>
+  </details>
+</template>
+<script>
+(() => {
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  const $id = id => document.getElementById(id);
+  const tools = $id('draft-tools');
+  tools.hidden = false;
+  async function request(path, body = {}) {
+    const response = await fetch('/api/' + path, {method:'POST', headers:{'Content-Type':'application/json','X-Photo-Story':'1'}, body:JSON.stringify(body)});
+    return {ok:response.ok, data:await response.json()};
+  }
+  async function copyField(field, status, message) {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      status.textContent = message;
+    } catch {
+      field.focus();
+      field.select();
+      status.textContent = 'The text is selected. Copy it with your keyboard or browser menu.';
+    }
+  }
+  function showSetup(panel, data) {
+    const slot = panel.querySelector('[data-ai-setup]');
+    if (slot.childElementCount) return;
+    const guide = $id('ai-setup-guide').content.firstElementChild.cloneNode(true);
+    slot.append(guide);
+    if (!data.setup) {
+      guide.querySelector('[data-unavailable]').hidden = false;
+      return;
+    }
+    guide.querySelector('[data-setup-options]').hidden = false;
+    const values = {...data.setup, project: data.project};
+    for (const item of guide.querySelectorAll('[data-value]')) item.value = values[item.dataset.value];
+    for (const item of guide.querySelectorAll('[data-terminal]')) item.textContent = values.terminal;
+    const status = guide.querySelector('[data-ai-status]');
+    for (const button of guide.querySelectorAll('[data-copy]')) {
+      const field = guide.querySelector('[data-value="' + button.dataset.copy + '"]');
+      button.onclick = () => copyField(field, status, 'Copied to clipboard.');
+    }
+    const host = guide.querySelector('[data-ai-host]');
+    host.onchange = () => {
+      for (const step of guide.querySelectorAll('[data-ai-steps]')) step.hidden = step.dataset.aiSteps !== host.value;
+      guide.querySelector('[data-ai-next]').hidden = !host.value;
+      status.textContent = '';
+    };
+  }
+  $id('open-story').onclick = async () => {
+    const panel = $id('story-panel');
+    panel.hidden = !panel.hidden;
+    $id('open-story').setAttribute('aria-expanded', String(!panel.hidden));
+    if (panel.hidden) return;
+    try {
+      const {ok,data} = await request('design');
+      if (!ok) throw new Error(data.error);
+      showSetup(panel, data);
+      const album = JSON.stringify(data.project);
+      $id('story-prompt').value = [
+        'Help me make a photo album of the highlights of my year. I am not technical, so keep it simple and ask one question at a time.',
+        'The Photo Story app is run like this: ' + data.command,
+        'My album project folder is ' + album + '.',
+        '1. Ask me to tell you about my year in my own words.',
+        '2. Run: timeline ' + album + ' (add --day YYYY-MM-DD to list one day). Match my story to the dates. Ask about anything you cannot place. Do not guess names or invent events.',
+        '3. Show me the chapter list and wait for my yes.',
+        '4. Save it as a JSON file outside the photo folder: {"chapters":[{"title":"...","from":"YYYY-MM-DD","to":"YYYY-MM-DD","files":[],"note":"my own words, optional"}]}. Use files when dates are not enough. Then run: apply-story ' + album + ' <that file>',
+        '5. Ask my permission before looking at any photos. If I agree, run: review-sheet ' + album + ' <chapter id> <sheet.jpg> for each chapter, choose the best shots, and write them into a copy of picks.json. Then run: apply-picks ' + album + ' <that copy>',
+        '6. Tell me to reload the album page. Never change, move or delete my original photos.'
+      ].join('\n');
+      $id('copy-story').disabled = false;
+    } catch (error) { $id('story-status').textContent = error.message; }
+  };
+  $id('copy-story').onclick = () => copyField($id('story-prompt'), $id('story-status'), 'Prompt copied.');
+  const designExample = $id('design-example');
+  let designContext;
+  function updateDesignPrompt() {
+    $id('design-prompt').value = [
+      'Use the Photo Story plugin in a local session. My album project folder is ' + JSON.stringify(designContext.project) + '.',
+      'The Photo Story app is run like this: ' + designContext.command,
+      designExample.value,
+      'Keep my photo picks, captions, and chapter order. Show me a separate preview of the opening and one chapter on phone and desktop. Wait for my approval before applying the design.'
+    ].join('\n\n');
+    $id('design-status').textContent = '';
+  }
+  designExample.onchange = updateDesignPrompt;
+
+  $id('open-design').onclick = async () => {
+    const panel = $id('design-panel');
+    panel.hidden = !panel.hidden;
+    $id('open-design').setAttribute('aria-expanded', String(!panel.hidden));
+    if (panel.hidden) return;
+    try {
+      const {ok,data} = await request('design');
+      if (!ok) throw new Error(data.error);
+      showSetup(panel, data);
+      designContext = data;
+      updateDesignPrompt();
+      designExample.disabled = $id('copy-design').disabled = false;
+      $id('open-design-preview').hidden = $id('apply-design').hidden = !data.preview;
+      $id('restore-design').hidden = !data.restore;
+    } catch (error) { $id('design-status').textContent = error.message; }
+  };
+  $id('copy-design').onclick = () => copyField($id('design-prompt'), $id('design-status'), 'Prompt copied.');
+  for (const [id, restore] of [['apply-design', false], ['restore-design', true]]) {
+    $id(id).onclick = async () => {
+      try {
+        const {ok,data} = await request('design/apply', {restore});
+        if (!ok) throw new Error(data.error);
+        location.reload();
+      } catch (error) { $id('design-status').textContent = error.message; }
+    };
+  }
+  async function share(allow_missing) {
+    const status = $id('export-status'), download = $id('download-album'), skip = $id('export-without');
+    $id('share-panel').hidden = false;
+    $id('share-album').disabled = true;
+    download.hidden = skip.hidden = true;
+    status.textContent = 'Preparing the album ZIP…';
+    try {
+      const {ok,data} = await request('export', {allow_missing});
+      if (!ok) {
+        status.textContent = data.error;
+        skip.hidden = !data.missing;
+        return;
+      }
+      download.href = data.download;
+      download.hidden = false;
+      status.textContent = 'Unzip the download and double-click Open album.html. Send the whole ZIP to share it.';
+    } catch (error) { status.textContent = error.message; }
+    finally { $id('share-album').disabled = false; }
+  }
+  $id('share-album').onclick = () => share(false);
+  $id('export-without').onclick = () => share(true);
+})();
+</script>

@@ -1,0 +1,10 @@
+{
+  "name": "photo-story-tools",
+  "interface": {"displayName": "Photo Story Tools"},
+  "plugins": [{
+    "name": "photo-story",
+    "source": {"source": "local", "path": "./plugins/photo-story"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}
