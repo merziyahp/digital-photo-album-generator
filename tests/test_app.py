@@ -380,12 +380,12 @@ def test_story_and_design_offer_the_same_optional_ai_setup(app):
         if name == 'design':
             panel.get_by_label('Album look').select_option(label='Travel magazine')
         prompt = panel.get_by_label(name.capitalize() + ' prompt')
-        original = prompt.input_value()
         setup = panel.get_by_role('button', name='Step 1. Set up AI help')
         assert panel.get_by_role('heading', name='Step 2.', exact=False).is_visible()
         assert setup.evaluate("(button) => Boolean(button.compareDocumentPosition(button.closest('section').querySelector('h2')) & Node.DOCUMENT_POSITION_FOLLOWING)")
         setup.click()
-        assert guide.is_visible() and not panel.is_visible()
+        original = prompt.input_value()
+        assert original and guide.is_visible() and not panel.is_visible()
         host = guide.get_by_label('Which tool do you use?')
         host.select_option('codex')
         assert guide.get_by_label('Plugin setup folder').input_value() == serve.plugin_setup()['folder']
