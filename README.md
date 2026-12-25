@@ -4,7 +4,7 @@ Turn a folder of photos and videos into a digital album you can send to family. 
 
 **Just want to use it?** Follow the [install guide](INSTALL.md).
 
-**Want help from AI?** After your draft opens, choose **Start with my story** or **Change design** and open **Set up AI help**. Use your own Codex or Claude Code account.
+**Want help from AI?** After your draft opens, choose **Start with my story** or **Change design** and copy the prompt into Codex or Claude Code on your computer. Use your own account.
 
 ## Make an album
 
@@ -13,6 +13,8 @@ Turn a folder of photos and videos into a digital album you can send to family. 
 3. Save your changes and click **Preview site** to open the album in a new tab. Choose **Share album → Download ZIP**. Send that ZIP, or unzip it and double-click **Open album.html**.
 
 The album works offline. Recipients don’t need Photo Story. An exported album is a copy and stays the same when you edit the project.
+
+In the picker, open **Album files → Show album folder** to find the editable project. **Album files → Archive album** offers full-size media copies, smaller archive copies, or just the finished website. The archive stays in the project folder.
 
 **Start with your story.** On the draft, choose **Start with my story** and paste the prompt into a local Claude Code or Codex session. Describe your highlights, review the suggested chapters, and approve the draft when it’s ready. Do this before detailed editing because applying a story draft replaces the chapters and picks.
 
@@ -27,11 +29,11 @@ These public hosting options can make the photos visible to anyone who has the l
 
 ## Optional AI help with Codex or Claude Code
 
-1. Open **Start with my story** or **Change design** on the draft, expand **Set up AI help**, and choose the tool you already use. The desktop download contains the plugin files. Follow the steps to enable **Photo Story** once in that tool.
-2. Copy the story or design prompt into a local chat in that tool. For design, choose a starter such as **Travel magazine** or **Use my reference**, or describe your own idea. The copied prompt includes the album location and the command for this copy of the app.
+1. Open **Start with my story** or **Change design** on the draft. For design, choose a starter such as **Travel magazine** or **Use my reference**, or describe your own idea.
+2. Copy the prompt into a local Codex or Claude Code chat. It includes the current album’s location and tells your assistant how to use this copy of Photo Story. If you want the plugin available in future chats, open **Set up AI help** and choose your tool. Follow the setup steps, then use **Back to prompt** to return to your request.
 3. Review the story proposal or design preview, then approve the change. Refresh the draft to see the result.
 
-Photo Story uses your own account in Codex or Claude Code. The words you share and any file names and dates the assistant reads go to that provider. The plugin asks before the assistant looks at photo previews. The folder-to-album workflow also works without AI.
+Photo Story uses your own account in Codex or Claude Code. The words you share and any file names and dates the assistant reads go to that provider. The prompt asks the assistant to get permission before looking at photo previews. The folder-to-album workflow also works without AI.
 
 **Setting up from this repository?** Claude Code can load the plugin with `claude --plugin-dir ./plugins/photo-story` for one session. For a lasting setup, run `claude plugin install photo-story --marketplace .` from this folder. For Codex, open this repository as a local project, then install **Photo Story** from **Plugins → Photo Story Tools**. You can also register the catalog with `codex plugin marketplace add .`. [Claude Code setup](https://code.claude.com/docs/en/plugins/install#add-a-marketplace) · [Codex setup](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually)
 

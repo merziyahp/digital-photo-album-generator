@@ -5,21 +5,31 @@
   .draft-tools nav { display:flex; flex-wrap:wrap; gap:.4rem; }
   .draft-tools button,.draft-tools a,.draft-panel button { color:#26231d; padding:.46rem .7rem; min-height:2.5rem; font:inherit;
     background:white; border:1px solid #b8b2a9; border-radius:6px; text-decoration:none; cursor:pointer; }
-  .draft-tools .action { background:#263f54; border-color:#263f54; color:white; }
+  .draft-tools .action,.draft-panel .action { background:#263f54; border-color:#263f54; color:white; }
+  .prompt-actions,.prompt-setup { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.85rem 0; }
+  .prompt-setup { border-bottom:1px solid #c6bfb3; margin-top:0; padding-bottom:.85rem; }
+  .prompt-setup p { margin:0; color:#514940; font-size:.9rem; }
+  .prompt-step-title { font:700 1.075rem/1.35 system-ui,sans-serif; margin:0 0 .4rem; }
   .draft-tools :focus-visible,.draft-panel :focus-visible { outline:3px solid #2b5a84; outline-offset:2px; }
   .draft-panel { position:relative; z-index:11; max-width:59rem; margin:1rem auto; padding:1rem; background:#fffdf8;
     color:#292621; border:1px solid #c6bfb3; font:1rem/1.5 system-ui,sans-serif; }
   .draft-panel p { margin:.5rem 0; }
   .draft-panel textarea { display:block; width:100%; min-height:7rem; margin:.5rem 0; }
+  .prompt-request { max-width:62ch; }
+  .prompt-details { margin:.65rem 0; }
+  .prompt-details summary { cursor:pointer; }
   #design-example,.ai-guide select,.ai-guide input { display:block; max-width:100%; min-height:2.5rem; margin:.3rem 0 .75rem; padding:.35rem .55rem;
     background:white; color:#26231d; border:1px solid #b8b2a9; border-radius:6px; font:inherit; }
   #design-prompt { box-sizing:border-box; min-height:9rem; padding:.55rem; font:inherit; }
   .draft-panel button:disabled { opacity:.6; cursor:default; }
-  .ai-guide { border-top:1px solid #c6bfb3; border-bottom:1px solid #c6bfb3; margin:.85rem 0; padding:.65rem 0; }
+  .ai-guide h2 { font:700 1.25rem/1.3 system-ui,sans-serif; margin:1rem 0 .4rem; }
+  .ai-guide h3 { font:650 1rem/1.4 system-ui,sans-serif; margin:1rem 0 .25rem; }
+  .ai-guide p,.ai-guide li { max-width:68ch; }
   .ai-guide summary { cursor:pointer; font-weight:600; }
-  .ai-guide ol { margin:.5rem 0; padding-inline-start:1.4rem; }
+  .ai-guide ol { margin:.75rem 0; padding-inline-start:1.4rem; }
+  .ai-guide li + li { margin-top:.75rem; }
   .ai-guide input { box-sizing:border-box; width:min(100%, 42rem); }
-  .ai-guide details { margin:.65rem 0; }
+  .ai-guide details { margin:.75rem 0; }
   [hidden] { display:none !important; }
   @media(max-width:640px) { .draft-panel { margin:1rem; } }
   @media(min-width:960px) { .draft-tools { padding-inline:calc((100% - 59rem)/2); } }
@@ -34,19 +44,31 @@
   </nav>
 </div>
 <section class="draft-panel" id="story-panel" aria-label="Start with my story" hidden>
-  <strong>Tell an AI about your year, and get a draft of the highlights</strong>
-  <p>Use Claude Code or Codex on this computer to suggest chapters and photos from the highlights you share. Applying a story draft replaces your chapters and picks, so try it before editing.</p>
-  <div data-ai-setup></div>
-  <label for="story-prompt">Story prompt</label>
-  <textarea id="story-prompt" readonly></textarea>
-  <button id="copy-story" type="button" disabled>Copy story prompt</button>
+  <div class="prompt-setup">
+    <button class="action" id="setup-story" type="button" aria-controls="ai-setup-panel" disabled>Step 1. Set up AI help</button>
+    <p>Optional. Install once to ask for album edits directly in future Codex or Claude Code chats.</p>
+  </div>
+  <h2 class="prompt-step-title">Step 2. Start with your highlights</h2>
+  <p class="prompt-request" id="story-request">Help me turn my highlights into album chapters. Ask one question at a time and show me the chapter plan before changing my album.</p>
+  <p>Paste the prompt into Codex or Claude Code on this computer. Applying a story draft replaces your chapters and picks, so try it before editing.</p>
+  <div class="prompt-actions">
+    <button class="action" id="copy-story" type="button" disabled>Copy story prompt</button>
+  </div>
   <p id="story-status" role="status"></p>
+  <details class="prompt-details">
+    <summary>View full prompt</summary>
+    <label for="story-prompt">Story prompt</label>
+    <textarea id="story-prompt" readonly></textarea>
+  </details>
 </section>
 <section class="draft-panel" id="design-panel" aria-label="Change design" hidden>
-  <strong>Try a different look</strong>
-  <p>Pick an example or start with your own idea. Copy the prompt into Claude Code or Codex and make the wording your own.</p>
-  <div data-ai-setup></div>
-  <label for="design-example">Start with</label>
+  <div class="prompt-setup">
+    <button class="action" id="setup-design" type="button" aria-controls="ai-setup-panel" disabled>Step 1. Set up AI help</button>
+    <p>Optional. Install once to ask for album edits directly in future Codex or Claude Code chats.</p>
+  </div>
+  <h2 class="prompt-step-title">Step 2. Start with your idea</h2>
+  <p>Pick a look, then paste the prompt into Codex or Claude Code on this computer.</p>
+  <label for="design-example">Album look</label>
   <select id="design-example" disabled>
     <option value="Ask how I want the album to feel and what I’d like to change. Help me put it into words if I’m unsure.">My own idea</option>
     <option value="Make it feel like a travel magazine. Give the strongest photos more room, use simple frames, and make the chapter openings bolder.">Travel magazine</option>
@@ -54,13 +76,19 @@
     <option value="Make it feel like a quiet photo gallery. Use a neutral background, leave space around the photos, and keep the typography understated.">Quiet photo gallery</option>
     <option value="I’ll attach a screenshot or share a link. Ask what I like about it, then use those details as inspiration for this album.">Use my reference</option>
   </select>
-  <label for="design-prompt">Design prompt</label>
-  <textarea id="design-prompt" readonly></textarea>
-  <button id="copy-design" type="button" disabled>Copy design prompt</button>
-  <a id="open-design-preview" href="/_site/design-preview/index.html" target="_blank" rel="noopener" hidden>View proposed design</a>
-  <button id="apply-design" type="button" hidden>Apply proposed design</button>
-  <button id="restore-design" type="button" hidden>Restore previous design</button>
+  <p class="prompt-request" id="design-request" aria-live="polite"></p>
+  <div class="prompt-actions">
+    <button class="action" id="copy-design" type="button" disabled>Copy design prompt</button>
+    <a id="open-design-preview" href="/_site/design-preview/index.html" target="_blank" rel="noopener" hidden>View proposed design</a>
+    <button id="apply-design" type="button" hidden>Apply proposed design</button>
+    <button id="restore-design" type="button" hidden>Restore previous design</button>
+  </div>
   <p id="design-status" role="status"></p>
+  <details class="prompt-details">
+    <summary>View full prompt</summary>
+    <label for="design-prompt">Design prompt</label>
+    <textarea id="design-prompt" readonly></textarea>
+  </details>
 </section>
 <section class="draft-panel" id="share-panel" hidden aria-live="polite">
   <strong>Download your album</strong>
@@ -68,48 +96,72 @@
   <a id="download-album" hidden>Download ZIP</a>
   <button id="export-without" type="button" hidden>Download without missing photos</button>
 </section>
-<template id="ai-setup-guide">
-  <details class="ai-guide">
-    <summary>Set up AI help</summary>
-    <p>Install the Photo Story plugin once in the AI tool you use on this computer. Your own account handles AI usage.</p>
-    <p data-unavailable hidden>Plugin setup files are missing from this copy. Open Photo Story from the downloaded desktop app or from the full source folder to set up the plugin.</p>
-    <div data-setup-options hidden>
-      <label>Which tool do you use?
-        <select data-ai-host>
-          <option value="">Choose an AI tool</option>
-          <option value="codex">Codex</option>
-          <option value="claude">Claude Code</option>
-        </select>
-      </label>
-      <div data-ai-steps="codex" hidden>
-        <ol>
-          <li>In the Codex desktop app, open the plugin setup folder below as a local project.</li>
-          <li>Open <strong>Plugins → Photo Story Tools</strong> and install <strong>Photo Story</strong>. Restart the app if the catalog does not appear.</li>
-        </ol>
-        <label>Plugin setup folder <input data-value="folder" readonly></label>
-        <button type="button" data-copy="folder">Copy setup folder</button>
-        <details>
-          <summary>Set up with a command instead</summary>
-          <p>Run this command in <span data-terminal></span>, then install Photo Story from the Plugins menu in Codex.</p>
-          <label>Codex setup command <input data-value="codex" readonly></label>
-          <button type="button" data-copy="codex">Copy Codex command</button>
-        </details>
-      </div>
-      <div data-ai-steps="claude" hidden>
-        <p>If Claude Code is already installed, run this one-time setup command in <span data-terminal></span>. Then open a local Claude Code session.</p>
-        <label>Claude Code setup command <input data-value="claude" readonly></label>
-        <button type="button" data-copy="claude">Copy Claude Code command</button>
-      </div>
-      <div data-ai-next hidden>
-        <p>Start a local chat in your AI tool and paste the prompt below. If it asks you to choose a project, use your album folder.</p>
+<section class="draft-panel ai-guide" id="ai-setup-panel" aria-labelledby="ai-setup-title" hidden>
+  <button id="back-to-prompt" type="button">Back to prompt</button>
+  <h2 id="ai-setup-title">Set up AI help</h2>
+  <p>After setup, open your album folder in your AI tool and ask in your own words. Try “Make Lisbon its own chapter” or “Show me a travel magazine look.” The plugin gives your AI the Photo Story steps to propose the change and ask for your approval.</p>
+  <p data-unavailable hidden>Plugin setup files are missing from this copy. Use the desktop download or the full source folder to install the plugin.</p>
+  <div data-setup-options hidden>
+    <label>Which tool do you use?
+      <select id="ai-host">
+        <option value="">Choose an AI tool</option>
+        <option value="codex">Codex</option>
+        <option value="claude">Claude Code</option>
+      </select>
+    </label>
+    <div data-ai-steps="codex" hidden>
+      <ol>
+        <li>
+          <strong>Open the setup folder in Codex.</strong>
+          <p>In the ChatGPT desktop app, switch to <strong>Codex</strong>. Use the project picker to open the folder below on this computer. On a Mac, press <kbd>Command–Shift–G</kbd> in the folder chooser to paste the path.</p>
+          <label>Plugin setup folder <input data-value="folder" readonly></label>
+          <button type="button" data-copy="folder">Copy setup folder</button>
+        </li>
+        <li>
+          <strong>Find the Photo Story catalog.</strong>
+          <p>Click <strong>Plugins</strong> in Codex’s left sidebar. In the plugin browser, use the catalog picker to choose <strong>Photo Story Tools</strong>.</p>
+        </li>
+        <li>
+          <strong>Install Photo Story.</strong>
+          <p>Select <strong>Photo Story</strong> and click <strong>Install</strong>.</p>
+        </li>
+      </ol>
+      <details>
+        <summary>Photo Story Tools is missing</summary>
+        <p>Restart the ChatGPT desktop app and look in the catalog picker again. If it’s still missing and you have the Codex command-line tool, run the command below in <span data-terminal></span>. Then reopen the desktop app and repeat steps 2 and 3.</p>
+        <label>Codex setup command <input data-value="codex" readonly></label>
+        <button type="button" data-copy="codex">Copy Codex command</button>
+        <p><a href="https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually" target="_blank" rel="noopener">Codex plugin setup guide</a></p>
+      </details>
+    </div>
+    <div data-ai-steps="claude" hidden>
+      <ol>
+        <li>
+          <strong>Install Photo Story in Claude Code.</strong>
+          <p>With Claude Code installed, copy the command below into <span data-terminal></span> and press Enter.</p>
+          <label>Claude Code setup command <input data-value="claude" readonly></label>
+          <button type="button" data-copy="claude">Copy Claude Code command</button>
+        </li>
+        <li>
+          <strong>Check that Photo Story is available.</strong>
+          <p>In the Claude desktop app, open the <strong>Code</strong> tab and start a local session. Click <strong>+</strong> beside the message box, then <strong>Add plugins</strong> or <strong>Plugins → Manage plugins</strong>. Look for <strong>Photo Story</strong> under installed plugins. In the terminal version of Claude Code, type <code>/plugin</code> and choose <strong>Installed</strong>.</p>
+        </li>
+      </ol>
+      <p><a href="https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command" target="_blank" rel="noopener">Claude Code plugin setup guide</a></p>
+    </div>
+    <div data-ai-next hidden>
+      <h3>Use your prompt</h3>
+      <p>Return to the prompt, copy it, and paste it into a local chat in your AI tool. If it asks you to choose a project, use your album folder.</p>
+      <details>
+        <summary>Find your album folder</summary>
         <label>Album folder <input data-value="project" readonly></label>
         <button type="button" data-copy="project">Copy album folder</button>
-        <p>Your prompt goes to the AI service you choose. The plugin asks before looking at photos. Refresh this draft when the AI has finished.</p>
-      </div>
-      <p data-ai-status role="status"></p>
+      </details>
+      <p>Your prompt goes to the AI service you choose. It asks before looking at photos. Refresh your album when it’s finished.</p>
     </div>
-  </details>
-</template>
+    <p data-ai-status role="status"></p>
+  </div>
+</section>
 <script>
 (() => {
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
@@ -125,86 +177,114 @@
       await navigator.clipboard.writeText(field.value);
       status.textContent = message;
     } catch {
+      const details = field.closest('details');
+      if (details) details.open = true;
       field.focus();
       field.select();
       status.textContent = 'The text is selected. Copy it with your keyboard or browser menu.';
     }
   }
-  function showSetup(panel, data) {
-    const slot = panel.querySelector('[data-ai-setup]');
-    if (slot.childElementCount) return;
-    const guide = $id('ai-setup-guide').content.firstElementChild.cloneNode(true);
-    slot.append(guide);
-    if (!data.setup) {
-      guide.querySelector('[data-unavailable]').hidden = false;
-      return;
+  const setupPanel = $id('ai-setup-panel');
+  const setupHost = $id('ai-host');
+  const setupStatus = setupPanel.querySelector('[data-ai-status]');
+  let setupOrigin;
+  function showPrompt(name) {
+    for (const kind of ['story', 'design']) {
+      const open = name === kind;
+      $id(kind + '-panel').hidden = !open;
+      $id('open-' + kind).setAttribute('aria-expanded', String(open));
     }
-    guide.querySelector('[data-setup-options]').hidden = false;
-    const values = {...data.setup, project: data.project};
-    for (const item of guide.querySelectorAll('[data-value]')) item.value = values[item.dataset.value];
-    for (const item of guide.querySelectorAll('[data-terminal]')) item.textContent = values.terminal;
-    const status = guide.querySelector('[data-ai-status]');
-    for (const button of guide.querySelectorAll('[data-copy]')) {
-      const field = guide.querySelector('[data-value="' + button.dataset.copy + '"]');
-      button.onclick = () => copyField(field, status, 'Copied to clipboard.');
-    }
-    const host = guide.querySelector('[data-ai-host]');
-    host.onchange = () => {
-      for (const step of guide.querySelectorAll('[data-ai-steps]')) step.hidden = step.dataset.aiSteps !== host.value;
-      guide.querySelector('[data-ai-next]').hidden = !host.value;
-      status.textContent = '';
+  }
+  function togglePrompt(name) {
+    const open = $id(name + '-panel').hidden;
+    setupPanel.hidden = true;
+    showPrompt(open ? name : null);
+    return open;
+  }
+  for (const kind of ['story', 'design']) {
+    $id('setup-' + kind).onclick = () => {
+      setupOrigin = kind;
+      showPrompt(null);
+      setupPanel.hidden = false;
+      $id('back-to-prompt').textContent = 'Back to ' + kind + ' prompt';
+      $id('back-to-prompt').focus();
     };
   }
+  $id('back-to-prompt').onclick = () => {
+    setupPanel.hidden = true;
+    showPrompt(setupOrigin);
+    $id('setup-' + setupOrigin).focus();
+  };
+  for (const button of setupPanel.querySelectorAll('[data-copy]')) {
+    const field = setupPanel.querySelector('[data-value="' + button.dataset.copy + '"]');
+    button.onclick = () => copyField(field, setupStatus, 'Copied to clipboard.');
+  }
+  setupHost.onchange = () => {
+    for (const step of setupPanel.querySelectorAll('[data-ai-steps]')) step.hidden = step.dataset.aiSteps !== setupHost.value;
+    setupPanel.querySelector('[data-ai-next]').hidden = !setupHost.value;
+    setupStatus.textContent = '';
+  };
+  function prepareSetup(data) {
+    setupPanel.querySelector('[data-unavailable]').hidden = Boolean(data.setup);
+    setupPanel.querySelector('[data-setup-options]').hidden = !data.setup;
+    if (!data.setup) return;
+    const values = {...data.setup, project: data.project};
+    for (const item of setupPanel.querySelectorAll('[data-value]')) item.value = values[item.dataset.value];
+    for (const item of setupPanel.querySelectorAll('[data-terminal]')) item.textContent = values.terminal;
+  }
+  function handoffPrompt(data, requestText, workflow, fallback) {
+    const guide = data.setup?.instructions;
+    const instructions = guide
+      ? 'Follow the “' + workflow + '” workflow in the Photo Story plugin if enabled. Otherwise, read the same instructions at ' + JSON.stringify(guide) + '.'
+      : 'Use the Photo Story plugin if enabled. Without it:\n' + fallback.join('\n');
+    return [
+      requestText,
+      'Album folder: ' + JSON.stringify(data.project) + '\nPhoto Story command: ' + data.command,
+      instructions
+    ].join('\n\n');
+  }
   $id('open-story').onclick = async () => {
-    const panel = $id('story-panel');
-    panel.hidden = !panel.hidden;
-    $id('open-story').setAttribute('aria-expanded', String(!panel.hidden));
-    if (panel.hidden) return;
+    if (!togglePrompt('story')) return;
     try {
       const {ok,data} = await request('design');
       if (!ok) throw new Error(data.error);
-      showSetup(panel, data);
-      const album = JSON.stringify(data.project);
-      $id('story-prompt').value = [
-        'Help me make a photo album of the highlights of my year. I am not technical, so keep it simple and ask one question at a time.',
-        'The Photo Story app is run like this: ' + data.command,
-        'My album project folder is ' + album + '.',
-        '1. Ask me to tell you about my year in my own words.',
-        '2. Run: timeline ' + album + ' (add --day YYYY-MM-DD to list one day). Match my story to the dates. Ask about anything you cannot place. Do not guess names or invent events.',
-        '3. Show me the chapter list and wait for my yes.',
-        '4. Save it as a JSON file outside the photo folder: {"chapters":[{"title":"...","from":"YYYY-MM-DD","to":"YYYY-MM-DD","files":[],"note":"my own words, optional"}]}. Use files when dates are not enough. Then run: apply-story ' + album + ' <that file>',
-        '5. Ask my permission before looking at any photos. If I agree, run: review-sheet ' + album + ' <chapter id> <sheet.jpg> for each chapter, choose the best shots, and write them into a copy of picks.json. Then run: apply-picks ' + album + ' <that copy>',
-        '6. Tell me to reload the album page. Never change, move or delete my original photos.'
-      ].join('\n');
-      $id('copy-story').disabled = false;
+      prepareSetup(data);
+      const requestText = $id('story-request').textContent +
+        ' Ask permission before viewing photos and leave my originals untouched.';
+      $id('story-prompt').value = handoffPrompt(data, requestText, 'Start from their story', [
+        'Run timeline <album folder> with the Photo Story command above. Add --day YYYY-MM-DD to list a day. Match my memories to dates and ask about anything uncertain.',
+        'Show me the proposed chapters and get approval before using apply-story <album folder> <plan.json>.',
+        'Save the plan outside my photo folder using {"chapters":[{"title":"...","from":"YYYY-MM-DD","to":"YYYY-MM-DD","files":[],"note":"my own words, optional"}]}. Use files when dates are insufficient.',
+        'With permission, use review-sheet <album folder> <chapter id> <sheet.jpg> to review previews. Use apply-picks <album folder> <copied picks.json> for approved photo changes. Tell me to refresh the draft.'
+      ]);
+      $id('copy-story').disabled = $id('setup-story').disabled = false;
     } catch (error) { $id('story-status').textContent = error.message; }
   };
   $id('copy-story').onclick = () => copyField($id('story-prompt'), $id('story-status'), 'Prompt copied.');
   const designExample = $id('design-example');
   let designContext;
   function updateDesignPrompt() {
-    $id('design-prompt').value = [
-      'Use the Photo Story plugin in a local session. My album project folder is ' + JSON.stringify(designContext.project) + '.',
-      'The Photo Story app is run like this: ' + designContext.command,
-      designExample.value,
-      'Keep my photo picks, captions, and chapter order. Show me a separate preview of the opening and one chapter on phone and desktop. Wait for my approval before applying the design.'
-    ].join('\n\n');
+    $id('design-request').textContent = designExample.value;
+    const requestText = designExample.value +
+      ' Keep my photo picks, captions, and chapter order. Show a separate preview of the opening and one chapter on phone and desktop. Wait for approval before applying.';
+    $id('design-prompt').value = handoffPrompt(designContext, requestText, 'Change a design', [
+      'Create a separate CSS proposal inside the album project folder. Use local or system fonts and keep it free of external URLs and imports.',
+      'Run preview-design <album folder> <proposal.css> using the Photo Story command above.',
+      'Ask me to refresh the draft and open View proposed design. I can use Apply proposed design if I like it.'
+    ]);
     $id('design-status').textContent = '';
   }
   designExample.onchange = updateDesignPrompt;
 
   $id('open-design').onclick = async () => {
-    const panel = $id('design-panel');
-    panel.hidden = !panel.hidden;
-    $id('open-design').setAttribute('aria-expanded', String(!panel.hidden));
-    if (panel.hidden) return;
+    if (!togglePrompt('design')) return;
     try {
       const {ok,data} = await request('design');
       if (!ok) throw new Error(data.error);
-      showSetup(panel, data);
+      prepareSetup(data);
       designContext = data;
       updateDesignPrompt();
-      designExample.disabled = $id('copy-design').disabled = false;
+      designExample.disabled = $id('copy-design').disabled = $id('setup-design').disabled = false;
       $id('open-design-preview').hidden = $id('apply-design').hidden = !data.preview;
       $id('restore-design').hidden = !data.restore;
     } catch (error) { $id('design-status').textContent = error.message; }

@@ -1,5 +1,6 @@
 """Drive the real picker and site in a browser, against a tiny project."""
 import json, threading
+import re
 from pathlib import Path
 import pytest
 from playwright.sync_api import sync_playwright
@@ -15,6 +16,8 @@ def app(project):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={'width': 1200, 'height': 900})
+        # The local album tests exercise behavior with fallback fonts.
+        page.route(re.compile(r'^https://fonts\.(googleapis|gstatic)\.com/'), lambda route: route.abort())
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         yield proj, root, page, f'http://127.0.0.1:{srv.server_port}', errors
@@ -52,10 +55,42 @@ def test_pick_arrange_save_rescan_finalize(app):
     assert '1 new, 0 missing' in page.inner_text('#scan')
     assert page.locator('#ev-snow .t.on').count() == 2          # picks kept
 
-    page.click('#finalize'); page.click('#mlevels [data-level=none]')
+    page.get_by_text('Album files', exact=True).click()
+    page.get_by_role('button', name='Archive album').click()
+    page.get_by_role('button', name='Website only').click()
     page.wait_for_selector('#mtitle:text("Finalized")', timeout=60000)
     assert json.loads((proj / 'finalized.json').read_text())['level'] == 'none'
+    page.click('#mclose')
+    save(page)
     assert errors == []
+
+
+def test_modern_picker_shows_album_folder_and_archive_choices(app, monkeypatch):
+    from unittest.mock import Mock
+    import yaml
+    from photo_story import build_picker
+
+    proj, _, page, url, errors = app
+    config = proj / 'events.yaml'
+    data = yaml.safe_load(config.read_text(encoding='utf-8'))
+    data.pop('editor_layout', None)
+    config.write_text(yaml.safe_dump(data, sort_keys=False), encoding='utf-8')
+    build_picker.run(proj)
+    open_folder = Mock()
+    monkeypatch.setattr(serve, 'show_album_folder', open_folder)
+
+    page.goto(url)
+    assert page.locator('body.modern').is_visible()
+    page.get_by_text('Album files', exact=True).click()
+    page.get_by_role('button', name='Show album folder').click()
+    page.locator('#toast:text("Opened album folder")').wait_for()
+    open_folder.assert_called_once_with(proj.resolve())
+    page.get_by_text('Album files', exact=True).click()
+    page.get_by_role('button', name='Archive album').click()
+    for name in ('Full copies', 'Archive (2400px)', 'Website only'):
+        assert page.get_by_role('button', name=name, exact=True).is_visible()
+    assert errors == []
+
 
 def test_site_links_back_to_the_picker(app):
     proj, root, page, url, errors = app
@@ -324,8 +359,13 @@ def test_the_story_prompt_says_how_to_run_the_app(app):
     build_site.run(proj)
     page.goto(url + '/_site/story/index.html')
     page.click('#open-story')
-    page.wait_for_function("document.querySelector('#story-prompt').value.includes('apply-story')")
-    assert '-m photo_story' in page.input_value('#story-prompt')
+    page.wait_for_function("document.querySelector('#story-prompt').value.includes('SKILL.md')")
+    prompt = page.locator('#story-prompt')
+    assert not prompt.is_visible()
+    assert '-m photo_story' in prompt.input_value()
+    assert json.dumps(str(proj.resolve()), ensure_ascii=False) in prompt.input_value()
+    page.locator('#story-panel').get_by_text('View full prompt', exact=True).click()
+    assert prompt.is_visible()
     assert errors == []
 
 
@@ -333,19 +373,44 @@ def test_story_and_design_offer_the_same_optional_ai_setup(app):
     proj, _, page, url, errors = app
     build_site.run(proj)
     page.goto(url + '/_site/story/index.html')
+    guide = page.get_by_role('region', name='Set up AI help')
     for name in ('story', 'design'):
         page.click('#open-' + name)
         panel = page.locator('#' + name + '-panel')
-        panel.get_by_text('Set up AI help', exact=True).click()
-        host = panel.get_by_label('Which tool do you use?')
+        if name == 'design':
+            panel.get_by_label('Album look').select_option(label='Travel magazine')
+        prompt = panel.get_by_label(name.capitalize() + ' prompt')
+        original = prompt.input_value()
+        setup = panel.get_by_role('button', name='Step 1. Set up AI help')
+        assert panel.get_by_role('heading', name='Step 2.', exact=False).is_visible()
+        assert setup.evaluate("(button) => Boolean(button.compareDocumentPosition(button.closest('section').querySelector('h2')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+        setup.click()
+        assert guide.is_visible() and not panel.is_visible()
+        host = guide.get_by_label('Which tool do you use?')
         host.select_option('codex')
-        assert panel.get_by_label('Plugin setup folder').input_value() == serve.plugin_setup()['folder']
-        assert not panel.get_by_label('Claude Code setup command').is_visible()
+        assert guide.get_by_label('Plugin setup folder').input_value() == serve.plugin_setup()['folder']
+        assert 'Codex’s left sidebar' in guide.inner_text()
+        assert not guide.get_by_label('Claude Code setup command').is_visible()
         host.select_option('claude')
-        assert panel.get_by_label('Claude Code setup command').input_value().startswith('claude plugin install photo-story')
-        assert panel.get_by_label('Album folder').input_value() == str(proj.resolve())
-        assert not panel.get_by_label('Plugin setup folder').is_visible()
-        prompt = panel.get_by_label(name.capitalize() + ' prompt').input_value()
-        assert serve.app_command() in prompt
+        assert guide.get_by_label('Claude Code setup command').input_value().startswith('claude plugin install photo-story')
+        assert guide.get_by_label('Album folder').input_value() == str(proj.resolve())
+        assert not guide.get_by_label('Plugin setup folder').is_visible()
+        guide.get_by_role('button', name=f'Back to {name} prompt').click()
+        assert panel.is_visible() and not guide.is_visible()
+        assert prompt.input_value() == original and serve.app_command() in original
+        page.click('#open-' + name)
+    assert errors == []
+
+
+def test_ai_prompts_include_fallback_commands_when_the_guide_is_missing(app):
+    proj, _, page, url, errors = app
+    build_site.run(proj)
+    page.route('**/api/design', lambda route: route.fulfill(
+        json={'project': str(proj), 'command': serve.app_command(), 'setup': None}))
+    page.goto(url + '/_site/story/index.html')
+    for name, command in (('story', 'apply-story'), ('design', 'preview-design')):
+        page.click('#open-' + name)
+        page.locator('#copy-' + name + ':enabled').wait_for()
+        assert command in page.locator('#' + name + '-prompt').input_value()
         page.click('#open-' + name)
     assert errors == []

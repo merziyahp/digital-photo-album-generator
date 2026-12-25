@@ -1,4 +1,6 @@
 from hashlib import sha256
+from io import BytesIO
+import json
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -112,7 +114,7 @@ def test_desktop_ai_setup_finds_bundled_catalogs_and_quotes_paths(tmp_path, monk
     root = resources / 'ai-setup'
     repo = Path(serve.__file__).resolve().parents[1]
     for name in ('.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json',
-                 'plugins/photo-story/plugin.json'):
+                 'plugins/photo-story/plugin.json', 'plugins/photo-story/skills/photo-story/SKILL.md'):
         destination = root / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes((repo / name).read_bytes())
@@ -127,6 +129,7 @@ def test_desktop_ai_setup_finds_bundled_catalogs_and_quotes_paths(tmp_path, monk
         command = serve.app_command()
 
     assert setup['folder'] == str(root)
+    assert setup['instructions'] == str(root / 'plugins/photo-story/skills/photo-story/SKILL.md')
     assert setup['claude'].startswith('claude plugin install photo-story --marketplace ')
     if platform == 'win32':
         assert setup['terminal'] == 'PowerShell' and "Story''s Resources" in setup['codex']
@@ -137,3 +140,25 @@ def test_desktop_ai_setup_finds_bundled_catalogs_and_quotes_paths(tmp_path, monk
         assert split(setup['codex']) == ['codex', 'plugin', 'marketplace', 'add', str(root)]
         assert split(setup['claude'])[-1] == str(root)
         assert split(command) == [str(executable)]
+
+
+def test_show_album_folder_uses_the_current_project(project):
+    proj, original_photos = project
+    request = object.__new__(serve.handler(proj))
+    request.path = '/api/show-album-folder'
+    request.headers = {'Host': 'localhost', 'Content-Length': '2'}
+    request.rfile = BytesIO(b'{}')
+    responses = []
+    request.reply = lambda status, body: responses.append((status, body))
+
+    with patch('photo_story.serve.show_album_folder') as open_folder:
+        request.do_POST()
+        assert responses.pop()[0] == 403
+        open_folder.assert_not_called()
+
+        body = json.dumps({'folder': str(original_photos)}).encode()
+        request.headers.update({'X-Photo-Story': '1', 'Content-Length': str(len(body))})
+        request.rfile = BytesIO(body)
+        request.do_POST()
+        assert responses.pop() == (200, {'opened': True})
+        open_folder.assert_called_once_with(proj.resolve())

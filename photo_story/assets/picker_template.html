@@ -8,6 +8,12 @@ header{position:sticky;top:0;z-index:5;background:rgba(20,20,19,.94);backdrop-fi
 header h1{font:600 17px/1 Georgia,serif;margin:0;letter-spacing:.01em}
 .stat{color:var(--mute);font-size:13px}.stat b{color:var(--ink);font-weight:600}
 header .sp{flex:1}
+.album-files summary{cursor:pointer;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.album-files summary:hover{border-color:var(--mute)}
+.album-file-actions{position:absolute;inset-block-start:100%;inset-inline-end:12px;display:grid;gap:.35rem;padding:.45rem;
+  max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.album-files:not([open]) .album-file-actions{display:none}
+.album-file-actions button{text-align:start}
 button.link,button.link:hover{background:none;border:0;padding:0;font-size:12px;color:var(--mute);text-decoration:underline}button.link:hover{color:var(--ink)}
 footer{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(20,20,19,.94);border-top:1px solid var(--line);padding:8px 24px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 button{font:inherit;color:var(--ink);background:#2a2825;border:1px solid #3a3733;border-radius:6px;padding:7px 12px;cursor:pointer}
@@ -71,13 +77,21 @@ section.folded .photos{display:none}.fold{display:block;margin:24px 0 12px}
 /*EDITOR_CSS*/
 </style></head><body>
 <header><h1 id="ptitle">Pick the year</h1>
-<span class="sp"></span><button id="rescan">Rescan</button><button id="finalize">Finalize</button><a class="stat" id="viewsite" href="_site/story/index.html" target="_blank" rel="noopener" title="Open the saved album in a new tab">Preview site</a>
+<span class="sp"></span><button id="rescan">Rescan</button>
+<details class="album-files" id="album-files">
+  <summary>Album files</summary>
+  <div class="album-file-actions">
+    <button id="show-album-folder" type="button" hidden>Show album folder</button>
+    <button id="finalize" type="button">Archive album</button>
+  </div>
+</details>
+<a class="stat" id="viewsite" href="_site/story/index.html" target="_blank" rel="noopener" title="Open the saved album in a new tab">Preview site</a>
 <button id="reset" class="link">Reset to suggested defaults</button><button class="primary" id="save">Save picks</button></header>
 <footer><span class="stat"><b id="sPick">0</b> picked</span><span class="stat"><b id="sStar">0</b> starred for highlights</span>
 <span class="stat">kept <b id="sAgree">–</b> of my proposals</span><span class="stat" id="sTime"></span></footer>
 <div id="scan"></div><div class="editor-shell"><aside id="chapter-list" aria-label="Chapters" hidden></aside><main id="main"></main></div>
 <div id="lb"><div id="lbMedia"></div><div class="cap" id="lbCap"></div><div class="altrow" id="lbAlts"></div><div><label class="cap">Move to event: <select id="lbMove"></select></label> <button id="lbClose">Close (Esc)</button></div></div>
-<div id="toast"></div><div id="modal"><div class="box"><b id="mtitle"></b><p id="mtext"></p><a class="dl" id="mdl" download="picks.json">Download</a><button id="mcopy">Copy to clipboard</button> <span id="mlevels"><button data-level="full">Full</button> <button data-level="archive">Archive (2400px)</button> <button data-level="none">None</button></span> <button id="mclose">Close</button></div></div>
+<div id="toast"></div><div id="modal"><div class="box"><b id="mtitle"></b><p id="mtext"></p><a class="dl" id="mdl" download="picks.json">Download</a><button id="mcopy">Copy to clipboard</button> <span id="mlevels"><button data-level="full">Full copies</button> <button data-level="archive">Archive (2400px)</button> <button data-level="none">Website only</button></span> <button id="mclose">Close</button></div></div>
 <script>
 const DATA = /*DATA*/null;
 const LEGACY = /*LEGACY*/null;
@@ -169,7 +183,7 @@ function tile(id, eid) { const it = TILE[id]; const v = S.sel[id] || {}; const s
   if (v.on && v.role === 'flip') d.dataset.flip = JSON.stringify([it, ...it.alts].map(a => a.preview));
   d.innerHTML = `<img loading="lazy" src="${escapeText(sh.preview)}" alt=""><span class="chk">${v.on?'✓':''}</span>
   <button class="star ${v.on&&v.star?'on':''}" title="Highlight of the year">${v.on&&v.star?'★':'☆'}</button>
-  <div class="bl">${NEW.has(id)||it.alts.some(a=>NEW.has(a.id))?'<span class="tag new">New</span>':''}${it.missing?'<span class="tag gone">Missing</span>':''}${it.kind==='video'?`<span class="tag">Video · ${Math.round(+it.duration)}s</span>`:''}${it.alts.length?`<span class="tag">${v.on&&v.role==='flip'?'Flipbook · '+(it.alts.length+1)+' frames':'+'+it.alts.length+(it.series?' in series':' similar')}</span>`:''}${sh.whatsapp?'<span class="tag">Possibly sent later</span>':''}</div>
+  <div class="bl">${NEW.has(id)||it.alts.some(a=>NEW.has(a.id))?'<span class="tag new">New</span>':''}${it.missing?'<span class="tag gone">Missing</span>':''}${it.kind==='video'?`<span class="tag">Video · ${Math.round(+it.duration)}s</span>`:''}${it.alts.length?`<span class="tag">${v.on&&v.role==='flip'?'Flipbook · '+(it.alts.length+1)+' frames':'+'+it.alts.length+(it.series?' in series':' similar')}</span>`:''}</div>
   ${it.kind==='video'?'<button class="playv" title="Play with sound">▶ Play</button>':''}<button class="zoom" title="View larger / move">⤢</button>`;
   d.onclick = () => { S.sel[id] = S.sel[id] || {on:false, role: it.kind==='video'?'loop':'still', star:false, ver:null}; S.sel[id].on = !S.sel[id].on; persist(); again(); };
   d.querySelector('.star').onclick = ev => { ev.stopPropagation(); S.sel[id] = S.sel[id] || {role:'still', ver:null}; S.sel[id].star = !S.sel[id].star; if (S.sel[id].star) S.sel[id].on = true; persist(); again(); };
@@ -365,6 +379,26 @@ function output() { const moves = editor ? editor.fileMoves() : S.moves; const o
     out.events.push({id: e.id, title: title(e), trip: e.trip || null, picks, hidden: S.hidden && S.hidden[e.id] ? true : undefined, texts: S.texts && S.texts[e.id] ? S.texts[e.id] : undefined, draft: arranged && !touched ? true : undefined, lines_after: anchors(e.id) ? linePos(e.id, ids.length).map(q => q <= 0 ? null : shown(ids[q - 1]).id) : undefined}); }
   const aiOn = Object.keys(AI).filter(id => AI[id].on); out.agreement = {claude_proposed: aiOn.length, kept: aiOn.filter(id => S.sel[id] && S.sel[id].on).length, total_picked: Object.values(S.sel).filter(v => v.on).length};
   return JSON.stringify(out, null, 1); }
+const albumFiles = document.getElementById('album-files');
+const showAlbumFolder = document.getElementById('show-album-folder');
+function closeAlbumFiles() {
+  albumFiles.open = false;
+  albumFiles.querySelector('summary').focus();
+}
+showAlbumFolder.hidden = !APP;
+showAlbumFolder.onclick = async () => {
+  closeAlbumFiles();
+  try {
+    await api('/api/show-album-folder');
+    toast('Opened album folder');
+  } catch (error) {
+    dialog('Could not open album folder', error.message);
+  }
+};
+albumFiles.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && albumFiles.open) closeAlbumFiles();
+});
+
 function toast(t) { const x = document.getElementById('toast'); x.textContent = t; x.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => x.style.display = 'none', 3000); }
 function dialog(heading, text, {download, levels} = {}) { mtitle.textContent = heading; mtext.textContent = text;
   mdl.style.display = mcopy.style.display = download ? '' : 'none'; mlevels.style.display = levels ? '' : 'none'; modal.classList.add('open'); }
@@ -374,23 +408,43 @@ let busy = false;
 async function job(label, fn) { if (busy) return; busy = true; dialog(label, 'Working. Keep this tab open.');
   try { await fn(); } catch (e) { dialog('That did not work', e.message); } finally { busy = false; } }
 const needApp = what => dialog(what + ' needs the app', 'This page is open as a file. In the photo-story folder run: .venv/bin/python story.py serve ' + DATA.project + '  then use the address it prints. Picking works either way.');
+async function saveDraft(picks) {
+  await api('/api/save', picks);
+  S.texts = {};
+  S.newChapters = {};
+  savedRevision = S.at = picks.saved;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  editor?.saved();
+}
 save.onclick = () => { const txt = output();
-  if (APP) return job('Saving', async () => { const changed = Object.keys(S.moves).length || Object.keys(S.titles).length;
-    const r = await api('/api/save', JSON.parse(txt)); const edited = Object.keys(S.texts || {}).length; S.texts = {}; savedRevision = S.at = JSON.parse(txt).saved; localStorage.setItem(KEY, JSON.stringify(S));
-    editor?.saved();
-    if (changed || edited || Object.keys(S.newChapters || {}).length) {
-      S.newChapters = {}; localStorage.setItem(KEY, JSON.stringify(S)); location.reload();
-    } else dialog('Saved', 'The album draft is up to date.'); });
+  if (APP) return job('Saving', async () => {
+    const changed = Object.keys(S.moves).length || Object.keys(S.titles).length ||
+      Object.keys(S.texts || {}).length || Object.keys(S.newChapters || {}).length;
+    await saveDraft(JSON.parse(txt));
+    if (changed) location.reload();
+    else dialog('Saved', 'The album draft is up to date.');
+  });
   mdl.href = URL.createObjectURL(new Blob([txt], {type: 'application/json'})); mdl.download = 'picks.json'; mdl.textContent = 'Download picks.json';
   mcopy.onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Copied'); } catch (e) { toast('Copy blocked: use Download'); } };
   dialog('Save your picks', 'Download picks.json and put it in the project folder, replacing the old one. Or run the app and Save goes straight there.', {download:true}); };
 rescan.onclick = () => { if (!APP) return needApp('Rescan');
   job('Rescanning the photo folder', async () => { await api('/api/rescan'); location.reload(); }); };
-finalize.onclick = () => { if (!APP) return needApp('Finalize');
-  dialog('Finalize', 'Builds the site you share, without the draft label or links back here. It works whichever button you choose. The buttons only decide whether to also save an extra backup of the photos and videos it uses. Full: exact copies. Archive: smaller copies, up to 2400px. None: no backup, which is fine while your photo folder is still there. Your photo folder is not changed.', {levels:true}); };
-mlevels.onclick = ev => { const level = ev.target.dataset.level; if (!level) return;
-  job('Finalizing', async () => { await api('/api/save', JSON.parse(output())); const r = await api('/api/finalize', {level});
-    dialog('Finalized', r.files + ' files used, level ' + r.level + '. The site is in _site/story. Saving picks again turns it back into a draft.'); }); };
+finalize.onclick = () => {
+  closeAlbumFiles();
+  if (!APP) return dialog('Archive album', 'Open this album in Photo Story to use the archive options.');
+  dialog('Archive album', 'Choose what to keep with the finished website. Full copies keeps exact copies of the photos and videos used in this album. Archive makes smaller copies up to 2400 px. Website only builds the site and keeps any existing backups. Full copies and Archive can replace existing copies in the album folder. Your source photo folder stays untouched.', {levels:true});
+};
+mlevels.onclick = ev => {
+  const level = ev.target.dataset.level;
+  if (!level) return;
+  job('Finalizing', async () => {
+    await saveDraft(JSON.parse(output()));
+    await api('/api/finalize', {level});
+    const message = level === 'none' ? 'Your finished website is ready in Preview site.' :
+      'Your finished website is ready in Preview site. Find the media copies under Album files → Show album folder.';
+    dialog('Finalized', message + ' Saving again returns the preview to draft mode.');
+  });
+};
 mclose.onclick = () => modal.classList.remove('open');
 function showScan() { if (!SCAN || !(SCAN.new.length || SCAN.missing.length)) return;
   const sig = JSON.stringify([SCAN.new, SCAN.missing]);   // dismissing hides this news, not the next

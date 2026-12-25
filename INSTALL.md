@@ -45,6 +45,6 @@ Each GitHub release lists the checksums of its ZIP files. The **Actions** tab sh
 
 ## Optional AI help
 
-You can create, edit, and share an album without an AI account. To get help after your draft opens, choose **Start with my story** or **Change design**, then expand **Set up AI help**. Pick Codex or Claude Code and follow the one-time plugin setup for the tool you use. Sign in to that tool with your own account. Then copy the prompt into a local chat and return to the draft when it’s ready.
+You can create, edit, and share an album without an AI account. To get help after your draft opens, choose **Start with my story** or **Change design**, then copy the prompt into Codex or Claude Code on your computer. Use your own account in that tool. The prompt works with or without the plugin. For the optional plugin, choose **Set up AI help** and select your AI tool. Follow its one-time setup steps, then go back to the prompt.
 
-If you share a story or the assistant reads file names and dates, that information goes to the AI provider you choose. The plugin asks before the assistant looks at photos. Start with your story before editing if you want it to replace the draft’s chapters and picks.
+If you share a story or the assistant reads file names and dates, that information goes to the AI provider you choose. The prompt asks the assistant to get permission before looking at photos. Start with your story before editing if you want it to replace the draft’s chapters and picks.

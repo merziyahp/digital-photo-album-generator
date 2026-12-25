@@ -37,7 +37,6 @@ function createEditor() {
   }
   const selected = new Set();
   const page = {};
-  const sent = {};
   let active = null;
   let mode = 'picks';
   let selectionMode = false;
@@ -131,28 +130,6 @@ function createEditor() {
 
   function batchControls(eid, bar) {
     const previousDestination = bar.querySelector('select')?.value || '';
-    const previousSearch = bar.querySelector('input[type="search"]')?.value || '';
-    const destinations = DATA.events.filter(event => event.id !== eid);
-    const select = document.createElement('select');
-    select.setAttribute('aria-label', 'Move to chapter');
-    select.add(new Option('Choose a chapter…', ''));
-    for (const event of destinations) select.add(new Option(title(event), event.id));
-    select.add(new Option('New chapter…', '@new'));
-    select.value = previousDestination;
-    const filter = document.createElement('input');
-    filter.type = 'search';
-    filter.placeholder = 'Find a chapter';
-    filter.setAttribute('aria-label', 'Find a destination chapter');
-    filter.value = previousSearch;
-    filter.oninput = () => {
-      const pattern = filter.value.trim().toLocaleLowerCase();
-      for (const option of select.options) option.hidden = option.value && option.value !== '@new' &&
-        !option.text.toLocaleLowerCase().includes(pattern);
-      if (select.selectedOptions[0]?.hidden) {
-        select.value = '';
-        updateMoveButton(bar);
-      }
-    };
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.textContent = selectionMode ? 'Cancel move' : 'Move photos';
@@ -161,15 +138,16 @@ function createEditor() {
       selected.clear();
       rerender(eid);
     };
-    const possible = document.createElement('label');
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = !!sent[eid];
-    checkbox.onchange = () => { sent[eid] = checkbox.checked; page[eid] = 48; selected.clear(); rerender(eid); };
-    possible.append(checkbox, ' Possibly sent later');
     bar.classList.toggle('move-mode', selectionMode);
-    bar.replaceChildren(toggle, possible);
+    bar.replaceChildren(toggle);
     if (!selectionMode) return;
+    const destinations = DATA.events.filter(event => event.id !== eid);
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'Move to chapter');
+    select.add(new Option('Choose a chapter…', ''));
+    for (const event of destinations) select.add(new Option(title(event), event.id));
+    select.add(new Option('New chapter…', '@new'));
+    select.value = previousDestination;
     const instructions = document.createElement('p');
     instructions.className = 'move-instructions';
     instructions.textContent = 'Select the photos to move, then choose a chapter. Photos already in the album stay in it.';
@@ -186,8 +164,7 @@ function createEditor() {
       document.querySelectorAll('#ev-' + CSS.escape(eid) + ' .grid .t').forEach(tile => selected.add(tile.dataset.id));
       rerender(eid);
     };
-    bar.append(all, filter, select, move);
-    filter.oninput();
+    bar.append(all, select, move);
     updateMoveButton(bar);
   }
 
@@ -210,7 +187,7 @@ function createEditor() {
     section.querySelector('.inclusion-hint').hidden = bar.hidden || selectionMode;
     if (bar.hidden) bar.replaceChildren();
     else batchControls(eid, bar);
-    const matching = mode === 'picks' ? ordered(eid) : ids.filter(id => !sent[eid] || shown(id).whatsapp);
+    const matching = mode === 'picks' ? ordered(eid) : ids;
     const limit = page[eid] || 48;
     const more = section.querySelector('.more');
     more.hidden = arrange || matching.length <= limit;
@@ -220,8 +197,6 @@ function createEditor() {
     empty.hidden = arrange || matching.length > 0;
     if (mode === 'picks') {
       empty.textContent = 'No photos in the album for this chapter. Use All photos to add some.';
-    } else if (sent[eid]) {
-      empty.textContent = 'No photos marked as possibly sent later. Clear the filter to see all photos.';
     } else {
       empty.textContent = 'No photos in this chapter.';
     }

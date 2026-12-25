@@ -1,6 +1,8 @@
 """The project as a small local app: the picker saves straight into the project, the site rebuilds on save,
 and Rescan and Finalize work. Listens on this computer only. Usage: serve.py <project> [port]"""
 import sys, json, re, datetime, mimetypes, webbrowser
+import os
+import subprocess
 from shlex import quote
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -35,13 +37,28 @@ def plugin_setup():
         )):
             continue
         source = shell_arg(root)
+        instructions = root / 'plugins/photo-story/skills/photo-story/SKILL.md'
         return {
             'folder': str(root),
+            'instructions': str(instructions) if instructions.is_file() else None,
             'terminal': 'PowerShell' if sys.platform == 'win32' else 'Terminal',
             'codex': f'codex plugin marketplace add {source}',
             'claude': f'claude plugin install photo-story --marketplace {source}',
         }
     return None
+
+def show_album_folder(folder):
+    """Open the active project's directory in the local file manager."""
+    try:
+        if sys.platform == 'win32':
+            os.startfile(str(folder))
+        else:
+            opener = '/usr/bin/open' if sys.platform == 'darwin' else 'xdg-open'
+            subprocess.run([opener, str(folder)], check=True, timeout=8,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise RuntimeError(f'Open this path in your file browser: {folder}') from error
+
 
 def handler(project, draft_first=False):
     p = common.load(project)
@@ -109,6 +126,9 @@ def handler(project, draft_first=False):
                     return self.reply(413, {'error': 'That edit request is too large.'})
                 body = json.loads(self.rfile.read(length) or b'{}')
                 if not isinstance(body, dict): raise ValueError('Invalid editor request.')
+                if self.path == '/api/show-album-folder':
+                    show_album_folder(p.dir)
+                    return self.reply(200, {'opened': True})
                 with session.LOCK:
                     if self.path == '/api/save': out = session.save(p.dir, body)
                     elif self.path == '/api/rescan': out = session.scan(p.dir)
