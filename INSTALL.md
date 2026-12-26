@@ -24,9 +24,11 @@ If your computer shows a warning when you open the app, see [first-launch instru
 1. Right-click the downloaded zip and choose **Extract All**.
 2. Open the extracted folder, then the **Photo Story** folder, and double-click **Photo Story**.
 
+<a name="first-time-opening-photo-story"></a>
+
 ## First time opening Photo Story? Read this!
 
-A first-launch warning may appear because the current downloads lack a verified publisher signature. Follow these steps only if you downloaded the ZIP from the [official Photo Story release](../../releases/latest) and trust it.
+Follow these steps only if you downloaded the ZIP from the [official Photo Story release](../../releases/latest) and trust it.
 
 ### Mac shows “Photo Story” Not Opened
 
@@ -38,6 +40,10 @@ A first-launch warning may appear because the current downloads lack a verified 
 
 1. Click **More info**.
 2. If Windows offers **Run anyway**, click it to open Photo Story. Some PCs with stricter security settings may block the app entirely. [Microsoft’s SmartScreen guide](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+
+## Why does my computer warn me?
+
+These ZIPs have no verified publisher signature. macOS may require confirmation in Privacy & Security. Windows can show a SmartScreen warning when the download is unfamiliar.
 
 If your computer reports malware, says the app is damaged, or blocks it entirely, stop and keep your security settings in place.
 
