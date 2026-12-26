@@ -85,6 +85,20 @@ Share a clean source tree. Keep private project folders and album archives out o
 
 See [release notes](RELEASE-NOTES.md) for verified behavior and the native download checklist.
 
+## Possible extensions
+
+I built Photo Story around the album I wanted to make. These ideas came up along the way and were left out of v0.1.0. I didn't need them for my own album, and I haven't done user research to know which would help other people most.
+
+- **Import from Google Drive.** Let people choose one or more Drive folders as the source for an album.
+- **Bring photos over from a phone.** Give people a simpler way to use photos and videos from their iPhone or Android library. Getting photos onto the desktop was one of the hardest parts of my own workflow.
+- **Add voices to an album.** Let people attach a short recording to a photo or chapter. That might be a clip captured in the moment, an existing recording, or a conversation afterward about what people remember. Hearing someone's voice years later can be as meaningful as seeing the photos.
+
+### Known UI issue
+
+- **Improve the contrast of the Hide from site button.** The picker control should be easy to read both when a chapter is visible and when it’s hidden. Check the text against the button background in both states.
+
+If one of these ideas would help you, [open an issue](https://github.com/merziyahp/digital-photo-album-generator/issues/new) and describe your workflow. You're also welcome to [fork the project](https://github.com/merziyahp/digital-photo-album-generator/fork) and try it yourself.
+
 ## License
 
 Photo Story’s source code is available under the [MIT License](LICENSE). Third-party components, including the bundled FFmpeg tools, retain their own licenses.
