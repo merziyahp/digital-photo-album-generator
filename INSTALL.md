@@ -24,7 +24,7 @@ If your computer shows a warning when you open the app, see [first-launch instru
 1. Right-click the downloaded zip and choose **Extract All**.
 2. Open the extracted folder, then the **Photo Story** folder, and double-click **Photo Story**.
 
-## First time opening Photo Story
+## First time opening Photo Story? Read this!
 
 A first-launch warning may appear because the current downloads lack a verified publisher signature. Follow these steps only if you downloaded the ZIP from the [official Photo Story release](../../releases/latest) and trust it.
 
