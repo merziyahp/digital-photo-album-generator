@@ -6,11 +6,10 @@ Open the [Releases page](../../releases/latest) and pick your file:
 
 | Your computer | File |
 | --- | --- |
-| Mac with an Apple chip (M1 or newer) | `Photo-Story-Mac-AppleSilicon.zip` |
-| Mac with an Intel processor | `Photo-Story-Mac-Intel.zip` |
+| Mac with Apple Silicon (M1 or newer) | `Photo-Story-Mac-AppleSilicon.zip` |
 | Windows PC (x64) | `Photo-Story-Windows.zip` |
 
-On a Mac, click the Apple menu, then **About This Mac**, to see which chip you have. The Mac app needs macOS 15 or newer.
+On a Mac, click the Apple menu, then **About This Mac**, to see which chip you have. The Mac app needs an Apple M-series chip and macOS 15 or newer. Exported albums also open in a browser on Intel Macs.
 
 ## Mac
 

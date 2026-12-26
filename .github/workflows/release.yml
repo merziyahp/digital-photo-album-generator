@@ -24,8 +24,6 @@ jobs:
         include:
           - os: macos-15
             name: Photo-Story-Mac-AppleSilicon
-          - os: macos-15-intel
-            name: Photo-Story-Mac-Intel
           - os: windows-latest
             name: Photo-Story-Windows
     runs-on: ${{ matrix.os }}
@@ -165,4 +163,4 @@ jobs:
           sha256sum *.zip > SHA256SUMS.txt
           gh release create "$release_tag" *.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft "${tag_args[@]}" \
             --title "Photo Story $release_tag" \
-            --notes "Download the ZIP for your computer. These builds may show a first-launch prompt. [Install Photo Story](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/INSTALL.md)."
+            --notes "Download the ZIP for your Apple Silicon Mac (macOS 15 or newer) or Windows PC (x64). These builds may show a first-launch prompt. [Install Photo Story](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/INSTALL.md)."

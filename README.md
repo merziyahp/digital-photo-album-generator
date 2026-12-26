@@ -2,7 +2,7 @@
 
 Turn your folder of photos and videos into a beautifully styled digital album to celebrate key moments that you can share with family and friends. Digital-Photo-Album-Generator runs on your computer and keeps the originals where they are.
 
-**To get started quickly?** Follow the [install guide](INSTALL.md).
+**Get started.** Photo Story has downloads for Mac with Apple Silicon (M1 or newer) and Windows (x64). Follow the [install guide](INSTALL.md).
 
 **Want to leverage AI?** You can use AI to help capture your story and have the album generate chapters with descriptions and organize your photos accordingly. After your draft opens, choose **Start with my story** or **Change design** and copy the prompt into Codex or Claude Code on your computer. Use your own subscription account.
 
