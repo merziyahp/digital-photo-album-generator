@@ -32,49 +32,45 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install media tools (Mac)
-        if: runner.os == 'macOS'
-        run: brew install ffmpeg
-      - name: Install media tools (Windows)
+      - name: Set up the Windows media compiler
         if: runner.os == 'Windows'
-        run: choco install ffmpeg --yes --no-progress
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            curl make pkgconf
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm
+      - name: Build media tools from source (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: bash tools/build_ffmpeg.sh
+      - name: Build media tools from source (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          command -v pkg-config >/dev/null || brew install pkgconf
+          bash tools/build_ffmpeg.sh
       - run: python -m pip install ".[bundle]"
-      - name: Make test files
-        run: python tools/check_bundle.py media smoke
-
-      - name: Build (Mac)
-        if: runner.os == 'macOS'
+      - name: Build the app
+        shell: bash
         run: |
-          ffmpeg_dir="$(brew --prefix ffmpeg)/bin"
-          python tools/build_bundle.py --media-bin "$ffmpeg_dir"
-          "$ffmpeg_dir/ffmpeg" -version > ffmpeg-version.txt
-          "$ffmpeg_dir/ffmpeg" -hide_banner -L >> ffmpeg-version.txt 2>&1
-      - name: Build (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ffmpeg = Get-ChildItem -LiteralPath "$env:ChocolateyInstall\lib\ffmpeg\tools" -Recurse -File -Filter ffmpeg.exe |
-            Where-Object { Test-Path (Join-Path $_.DirectoryName 'ffprobe.exe') } |
-            Select-Object -First 1
-          if (-not $ffmpeg) { throw 'The Chocolatey FFmpeg package did not contain both media executables.' }
-          python tools/build_bundle.py --media-bin $ffmpeg.DirectoryName
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $ffmpeg.FullName -version | Out-File -Encoding utf8 ffmpeg-version.txt
-          & $ffmpeg.FullName -hide_banner -L 2>&1 | Out-File -Encoding utf8 -Append ffmpeg-version.txt
+          export PATH="$PWD/build/media-tools/bin:$PATH"
+          python tools/check_bundle.py media smoke
+          python tools/build_bundle.py --media-bin build/media-tools/bin
 
       - name: Package
         shell: bash
         run: |
           mkdir -p package out
-          curl -fsSL https://www.gnu.org/licenses/gpl-3.0.txt -o package/GPL-3.0.txt
+          notices=build/media-tools/notices
+          cp "$notices/GPL-3.0.txt" "$notices/FFmpeg-LICENSE.md" "$notices/x264-COPYING.txt" package/
           {
-            echo "This download includes FFmpeg and ffprobe. See the license and version information below."
-            echo "FFmpeg source: https://ffmpeg.org/download.html"
-            echo "x264 source: https://www.videolan.org/developers/x264.html"
-            echo "Mac build recipe: https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/f/ffmpeg.rb"
-            echo "Windows build: https://www.gyan.dev/ffmpeg/builds/"
+            echo "This download bundles FFmpeg and ffprobe under GPL version 3 or later."
+            echo "FFmpeg includes the x264 encoder, licensed under GPL version 2 or later."
+            echo "The corresponding source, licenses, and build script are in Photo-Story-FFmpeg-Source.zip beside this download."
+            echo "https://github.com/$GITHUB_REPOSITORY/releases"
             echo
-            cat ffmpeg-version.txt
+            cat "$notices/build-info.txt"
           } > package/THIRD-PARTY-NOTICES.txt
           if [ "$RUNNER_OS" = "macOS" ]; then
             ditto "dist/Photo Story.app" "package/Photo Story.app"
@@ -93,10 +89,7 @@ jobs:
           plugin_setup="$bundle/Resources/ai-setup"
           test -f "$plugin_setup/.agents/plugins/marketplace.json"
           test -f "$plugin_setup/.claude-plugin/marketplace.json"
-          brew_root="$(brew --prefix)"
           python_bin="$(command -v python)"
-          mv "$brew_root/Cellar" "$brew_root/Cellar.hidden"
-          mv "$brew_root/opt" "$brew_root/opt.hidden"
           env -i HOME="$HOME" PATH=/usr/bin:/bin "$python_bin" tools/check_bundle.py run smoke "$bundle/MacOS/Photo Story"
       - name: Test the extracted download (Windows)
         if: runner.os == 'Windows'
@@ -110,8 +103,6 @@ jobs:
               throw "The ZIP is missing the AI plugin catalog $catalog."
             }
           }
-          choco uninstall ffmpeg --yes
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = (Get-Command python).Source
           $env:PATH = "$env:SystemRoot\System32"
           & $python tools/check_bundle.py run smoke (Join-Path $bundle 'Photo Story.exe')
@@ -120,7 +111,37 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: out/*.zip
+          path: out/${{ matrix.name }}.zip
+          if-no-files-found: error
+
+      - name: Package the corresponding FFmpeg source
+        if: runner.os == 'macOS'
+        run: |
+          mkdir ffmpeg-source
+          cp build/media-tools/sources/* ffmpeg-source/
+          cp build/media-tools/notices/{GPL-3.0.txt,FFmpeg-LICENSE.md,x264-COPYING.txt} ffmpeg-source/
+          cp tools/build_ffmpeg.sh ffmpeg-source/
+          cp .github/workflows/release.yml ffmpeg-source/PHOTO-STORY-BUILD-WORKFLOW.yml
+          cat > ffmpeg-source/README.txt <<'SOURCE_README'
+          These are the complete FFmpeg and x264 source archives used to build
+          the video tools in the Mac and Windows Photo Story downloads.
+          Photo Story uses upstream sources without patches. The build script
+          checks the SHA-256 of each archive before compiling it.
+
+          To build the video tools, run bash build_ffmpeg.sh from this folder.
+          On Apple Silicon macOS, use Xcode Command Line Tools and pkg-config
+          (pkgconf). On Windows x64, use an MSYS2 UCRT64 shell with curl, make,
+          pkgconf, mingw-w64-ucrt-x86_64-gcc, and mingw-w64-ucrt-x86_64-nasm.
+          The output is written to build/media-tools/bin. See the workflow
+          for the Photo Story packaging steps and each app ZIP's
+          THIRD-PARTY-NOTICES.txt for the platform's build configuration.
+          SOURCE_README
+          ditto -c -k ffmpeg-source out/Photo-Story-FFmpeg-Source.zip
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: Photo-Story-FFmpeg-Source
+          path: out/Photo-Story-FFmpeg-Source.zip
           if-no-files-found: error
 
   release:
@@ -163,4 +184,4 @@ jobs:
           sha256sum *.zip > SHA256SUMS.txt
           gh release create "$release_tag" *.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft "${tag_args[@]}" \
             --title "Photo Story $release_tag" \
-            --notes "Download the ZIP for your Apple Silicon Mac (macOS 15 or newer) or Windows PC (x64). These builds may show a first-launch prompt. [Install Photo Story](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/INSTALL.md)."
+            --notes "Download the ZIP for your Apple Silicon Mac (macOS 15 or newer) or Windows PC (x64). These builds may show a first-launch prompt. Photo-Story-FFmpeg-Source.zip contains the corresponding source for the bundled video tools. [Install Photo Story](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/INSTALL.md)."

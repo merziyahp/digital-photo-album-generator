@@ -4,7 +4,7 @@
 
 1. If the project is still local, open this folder in GitHub Desktop and choose **Publish repository**. You can keep it private while testing the draft. Keep personal photos, album projects, and credentials out of the repository. [Publishing an existing repository](https://docs.github.com/en/desktop/adding-and-cloning-repositories/adding-an-existing-project-to-github-using-github-desktop)
 2. In the repository, open **Actions → Build downloads → Run workflow**. Use the default branch. Select **Create a draft GitHub release using the version in pyproject.toml**, then click **Run workflow**. The first version is `v0.1.0`. Leave the option unchecked if you only want test ZIPs under the run’s **Artifacts**. [Running a workflow from GitHub](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
-3. Wait for both builds to pass. Open **Releases** in the repository and select the draft. It should include the files below and `SHA256SUMS.txt`. This workflow creates a draft for review. Publishing is a separate button.
+3. Wait for both builds to pass. Open **Releases** in the repository and select the draft. It should include the files below, `Photo-Story-FFmpeg-Source.zip`, and `SHA256SUMS.txt`. This workflow creates a draft for review. Publishing is a separate button.
 
 | Computer | Download |
 | --- | --- |
@@ -36,7 +36,7 @@ Signing can be a separate release task if you already have the necessary credent
 ## Before pressing Publish
 
 - [x] Add the [MIT License](LICENSE) for the Photo Story source.
-- [ ] Confirm the redistribution terms for the exact bundled FFmpeg builds and dependencies. The ZIP records version, configuration, license text, and upstream references. Check that the required notices and corresponding source for the builds you actually ship are available. [FFmpeg licensing guidance](https://ffmpeg.org/legal.html)
+- [ ] Check that the draft includes `Photo-Story-FFmpeg-Source.zip` alongside the app downloads. The build compiles pinned FFmpeg and x264 source archives and packages those same archives, the build recipe, and licenses. Each app ZIP contains the video tools’ version, configuration, and notices. [FFmpeg licensing guidance](https://ffmpeg.org/legal.html)
 - [ ] Review both ZIPs, the checksum file, the release notes, and the install instructions. Publish the draft when the checks above are done.
 - [ ] Add the Mac and Windows download links to the README and your portfolio page. A screenshot from the synthetic demo is enough. Use one set of GitHub release files for both pages. [Linking directly to GitHub downloads](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)
 
