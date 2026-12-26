@@ -11,22 +11,35 @@ Open the [Releases page](../../releases/latest) and pick your file:
 
 On a Mac, click the Apple menu, then **About This Mac**, to see which chip you have. The Mac app needs an Apple M-series chip and macOS 15 or newer. Exported albums also open in a browser on Intel Macs.
 
+If your computer shows a warning when you open the app, see [first-launch instructions](#first-time-opening-photo-story).
+
 ## Mac
 
 1. Double-click the downloaded zip. A folder appears, or **Photo Story** appears by itself.
 2. Drag **Photo Story** into your **Applications** folder.
 3. Double-click **Photo Story**.
-4. If your Mac says it can’t verify the developer, and you downloaded this ZIP from the Photo Story release page, open **System Settings → Privacy & Security → Open Anyway**. Confirm when asked. This records an exception for that copy of the app. [Apple’s first-launch instructions](https://support.apple.com/en-us/102445)
 
 ## Windows
 
-1. Right-click the downloaded zip and choose **Extract All**. Do not run the app from inside the zip.
+1. Right-click the downloaded zip and choose **Extract All**.
 2. Open the extracted folder, then the **Photo Story** folder, and double-click **Photo Story**.
-3. If you see **Windows protected your PC**, and you downloaded this ZIP from the Photo Story release page, you can select **More info → Run anyway** if Windows offers it. Some security policies block downloads without offering that choice. [Microsoft’s explanation of SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
 
-## Why does my computer warn me?
+## First time opening Photo Story
 
-These ZIPs have no verified publisher signature. macOS may require confirmation in Privacy & Security. Windows can show a SmartScreen warning when the download is unfamiliar. Use the official release page and proceed only if you trust the download. If the OS reports malware, says the app is damaged, or blocks it entirely, stop there and keep your security settings in place.
+A first-launch warning may appear because the current downloads lack a verified publisher signature. Follow these steps only if you downloaded the ZIP from the [official Photo Story release](../../releases/latest) and trust it.
+
+### Mac shows “Photo Story” Not Opened
+
+1. Click **Done** on the warning.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Click **Open Anyway** next to Photo Story, then confirm. macOS saves the approval for this copy. [Apple’s first-launch instructions](https://support.apple.com/en-us/102445#if-you-want-to-open-an-app-that-hasnt-been-notarized-or-is-from-an-unidentified-developer)
+
+### Windows shows “Windows protected your PC”
+
+1. Click **More info**.
+2. If Windows offers **Run anyway**, click it to open Photo Story. Some PCs with stricter security settings may block the app entirely. [Microsoft’s SmartScreen guide](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+
+If your computer reports malware, says the app is damaged, or blocks it entirely, stop and keep your security settings in place.
 
 Each GitHub release lists the checksums of its ZIP files. The **Actions** tab shows how GitHub built and tested them.
 
