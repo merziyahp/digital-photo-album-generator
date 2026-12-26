@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Story</title>
+
+
+<style>
+:root{--paper:#d9ccb4;--print:#fdfcf8;--ink:#2e2519;--accent:#8e3b23;--hand:Caveat,'Bradley Hand',cursive;--read:'EB Garamond',Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink);font-family:var(--read);font-size:18px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,video{display:block;width:100%;height:auto}
+h1,h2,p,figure{margin:0}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+/* month tag */
+#chrome{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;z-index:20;pointer-events:none;background:var(--print);padding:1px 14px 3px;transform:rotate(-2deg);box-shadow:0 2px 6px #0004;opacity:0;transition:opacity .5s}
+#chrome.on{opacity:1}
+#month{font:700 22px var(--hand);transition:opacity .3s}#month.fade{opacity:0}
+/* opening */
+#open{min-height:62svh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:40px 0 10px}
+#open .six{font:700 clamp(110px,30vw,220px)/.9 var(--hand);color:var(--accent);user-select:none}
+#open .name{font:700 clamp(38px,8vw,64px)/1.05 var(--hand)}
+#open .name span{display:block;font:italic 400 20px var(--read);margin-top:6px}
+.lede{font:500 clamp(28px,4.5vw,36px)/1.2 var(--hand);text-align:center;margin:36px 0}
+/* headings and words */
+.event-block{padding-top:56px}
+.head{text-align:center;margin-bottom:22px}
+.head h2,.trip h2{font:700 clamp(38px,6vw,58px)/1 var(--hand);text-wrap:balance}
+.head time,.trip time{display:block;font-style:italic;font-size:16px;margin-top:6px}
+.head .adjust{display:inline-block;font:600 14px var(--read);color:inherit;text-underline-offset:3px;padding:6px 0}
+.trip{text-align:center;padding-top:80px}
+.trip h2{font-size:clamp(56px,13vw,104px);color:var(--accent)}
+.between .head h2{font-size:clamp(30px,5vw,40px)}
+.text{font:500 27px/1.2 var(--hand);text-align:center;margin:6px 0 24px;text-wrap:pretty;transform:rotate(-.5deg)}
+.quotes{display:flex;flex-direction:column;gap:14px;margin:8px 0 26px}
+.quote{text-align:center}
+.quote p{font:700 28px/1.2 var(--hand);color:var(--accent)}
+.quote .who{font-style:italic;font-size:15px}
+/* prints */
+.print{background:var(--print);padding:11px 11px 32px;box-shadow:0 1px 2px #0003,0 12px 24px -10px #0007;transform:rotate(var(--t,0deg));min-width:0}
+.solo{display:flex;justify-content:center;margin-bottom:28px}
+.solo .print{width:min(94%,calc(66vh * var(--ar) + 22px))}
+.solo .print > *{aspect-ratio:var(--ar)}
+.pile{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:28px;align-items:center}
+.pile .print{grid-column:span 2;padding:7px 7px 20px}
+.pile .print > *{aspect-ratio:1;width:100%;height:100%;object-fit:cover}
+.pile .print.half{grid-column:span 3}
+.pile .print.full{grid-column:1/-1}.pile .print.full > *{aspect-ratio:3/2}
+.framed{background:var(--print);padding:14px 14px 44px;gap:6px;box-shadow:0 2px 3px #0003,0 24px 40px -18px #0008;transform:rotate(-.6deg)}
+.framed .print{background:none;padding:0;box-shadow:none;transform:none}
+.reel{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:20px 0}
+.reel .print{padding:7px 7px 14px}
+.reel .print > *:first-child{aspect-ratio:1;width:100%;object-fit:cover}
+.reel figcaption{font:500 22px/1.1 var(--hand);text-align:center;margin-top:8px}
+.tile{position:relative;overflow:hidden}
+.tile > img{width:100%;height:100%;object-fit:cover}
+[data-full]{cursor:zoom-in}
+.tile.play{cursor:pointer}
+.tile.play::after{content:"\25B6  Play";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:600 14px -apple-system,sans-serif;background:#000b;color:#fff;padding:8px 14px;border-radius:30px;white-space:pre}
+/* aside: a postcard */
+.aside .card{background:var(--print);padding:14px 14px 22px;margin:0 auto;max-width:600px;transform:rotate(-1.2deg);box-shadow:0 12px 32px #0004;text-align:center}
+.aside .card p{font:500 24px/1.2 var(--hand);margin-top:12px}
+.aside .card .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.aside .card .pair > *{aspect-ratio:4/5;width:100%;height:100%;object-fit:cover}
+.aside .card .pair > :last-child:nth-child(odd){grid-column:span 2}
+.nophotos{font-style:italic;text-align:center}
+/* ending */
+.closing{margin-top:56px}
+.sixseven{display:flex;justify-content:center;gap:4vw;padding:100px 0 30px;font:700 min(46vw,260px)/.85 var(--hand);color:var(--accent);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.sixseven span{display:inline-block}
+.sixseven.go span:first-child{animation:bob .5s ease-in-out 4 alternate}
+.sixseven.go span:last-child{animation:bob .5s ease-in-out 4 alternate-reverse}
+@keyframes bob{from{transform:translateY(-14%)}to{transform:translateY(14%)}}
+.credit,.ending-text{text-align:center;font-style:italic;padding:0 0 90px}
+.draft{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 8px);right:8px;z-index:30;font:11px sans-serif;background:#0007;color:#fff;padding:3px 8px;border-radius:10px}
+/* prints drop onto the page as you reach them */
+.move .r{opacity:0;transform:translateY(40px) rotate(var(--t,0deg));transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.move .framed.r{--t:-.6deg}
+.move .r.in{opacity:1;transform:rotate(var(--t,0deg))}
+/* full screen */
+#lb{position:fixed;inset:0;z-index:50;background:rgba(12,9,5,.95);display:none;align-items:center;justify-content:center;touch-action:pan-y}
+#lb.open{display:flex}
+#lbm{width:100%;height:100%;padding:56px 12px 48px}
+#lbm img,#lbm video{width:100%;height:100%;object-fit:contain}
+#lb button{position:absolute;background:none;border:0;color:#fff;font:600 15px -apple-system,sans-serif;padding:14px 18px;cursor:pointer}
+#lb .x{top:calc(env(safe-area-inset-top) + 6px);right:6px}#lb .prev{left:0;top:50%;transform:translateY(-50%);font-size:28px}#lb .next{right:0;top:50%;transform:translateY(-50%);font-size:28px}
+#lb .count{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 16px);left:0;right:0;text-align:center;color:#fffa;font:14px sans-serif}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.sixseven.go span{animation:none}}
+</style><style>
+
+:root { --paper:#fbf8f2; --print:#fffdf8; --ink:#29241d; --accent:#913c2a; --hand:Georgia,serif; --read:Georgia,serif; }
+body { background:var(--paper); color:var(--ink); }
+main { max-width:890px; }
+#open { min-height:0; padding:70px 0 10px; }
+#open .six,.lede:empty { display:none; }
+#open .name { font:400 clamp(42px,8vw,87px)/1 Georgia,serif; letter-spacing:-.04em; }
+#open .name span { margin-top:15px; color:var(--accent); }
+.head h2 { font-weight:400; letter-spacing:-.025em; }
+.head time { color:#655c50; }
+.text { margin:12px auto 26px; max-width:40ch; font:400 clamp(20px,3.5vw,25px)/1.5 Georgia,serif; transform:none; }
+.solo .print { width:min(100%,680px); }
+.print,.pile .print { padding:0; border-radius:4px; overflow:hidden; box-shadow:none; transform:none; }
+.move .r,.move .r.in { opacity:1; transform:none; transition:none; }
+.pile .print > * { aspect-ratio:3/2; }
+.credit { color:#655c50; padding:42px 0 68px; }
+#chrome { display:none; }
+.sample-back { display:inline-block; margin:19px 18px 0; padding:8px 4px; color:var(--accent); font:600 14px/1.4 system-ui,sans-serif; text-underline-offset:4px; }
+@media(max-width:580px) { #open { padding-top:39px; } .event-block { padding-top:34px; } .pile { gap:5px; } }
+
+</style>
+</head><body><a class="sample-back" href="../index.html">‹ Back to Photo Story</a>
+<div id="chrome" aria-hidden="true"><span id="month"></span></div>
+<main id="main"></main>
+<div class="draft" hidden>Draft</div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo"><div id="lbm"></div><button class="prev" aria-label="Previous">‹</button><button class="next" aria-label="Next">›</button><button class="x">Close</button><div class="count"></div></div>
+<script>
+const STORY = {"title": "A weekend by the sea", "year": 2026, "draft": false, "subtitle": "Portugal \u00b7 June 2026", "lede": "", "ending": "", "credit": "A fictional sample album made with Photo Story and generated images.", "reel": [], "sections": [{"id": "story-0e86fc61", "type": "event", "title": "Down to the water", "date": "Jun 12", "month": "June", "blocks": [{"type": "text", "items": [{"kind": "line", "text": "We set out for the beach without a map. Every blue door and turn in the road gave us a reason to take the long way."}], "lines": ["We set out for the beach without a map. Every blue door and turn in the road gave us a reason to take the long way."]}, {"type": "collage", "hero": true, "bento": false, "items": [{"kind": "photo", "src": "media/a55b3f7c658e2731_1200.jpg", "w": 768, "h": 512, "when": "2026-06-12T10:10:00"}, {"kind": "photo", "src": "media/fc02c0f3b6f6e993_1200.jpg", "w": 768, "h": 512, "when": "2026-06-12T11:20:00"}]}], "lines": [], "quotes": [], "trip": null}, {"id": "story-55ca3e9f", "type": "event", "title": "The lunch that lasted all afternoon", "date": "Jun 13", "month": "June", "blocks": [{"type": "text", "items": [{"kind": "line", "text": "It was the first time in years we\u2019d all been around the same table. We ordered more bread and stayed until the sun moved off the table."}], "lines": ["It was the first time in years we\u2019d all been around the same table. We ordered more bread and stayed until the sun moved off the table."]}, {"type": "solo", "media": {"kind": "photo", "src": "media/d2e43a8667b8b3ff_1200.jpg", "w": 768, "h": 512, "when": "2026-06-13T14:10:00"}, "lines": []}], "lines": [], "quotes": [], "trip": null}, {"id": "story-1e48f10b", "type": "event", "title": "One last look", "date": "Jun 14", "month": "June", "blocks": [{"type": "text", "items": [{"kind": "line", "text": "We climbed back down to the water after dinner. The light went pink, then blue, and nobody was quite ready to go home."}], "lines": ["We climbed back down to the water after dinner. The light went pink, then blue, and nobody was quite ready to go home."]}, {"type": "solo", "media": {"kind": "photo", "src": "media/196df5800e000687_1200.jpg", "w": 768, "h": 512, "when": "2026-06-14T19:20:00"}, "lines": []}], "lines": [], "quotes": [], "trip": null}]};
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---- media ----
+// every photo/loop/flipbook/play clip remembers what the full-screen viewer should open
+function mediaEl(x, cls = '') {
+  let el;
+  if (x.kind === 'loop') el = $(`<video class="${cls}" muted loop playsinline preload="none" poster="${x.poster}" src="${x.src}"></video>`);
+  else if (x.kind === 'play') el = $(`<div class="tile play ${cls}" role="button" tabindex="0" aria-label="Play clip"><img src="${x.poster}" alt="" loading="lazy"></div>`);
+  else if (x.kind === 'flip') { el = $(`<img class="${cls} flip" src="${x.frames[0]}" alt="" loading="lazy">`); el.dataset.frames = JSON.stringify(x.frames); }
+  else el = $(`<img class="${cls}" src="${x.src}" alt="" loading="lazy" decoding="async">`);
+  const img = el.tagName === 'DIV' ? el.firstElementChild : el;
+  img.setAttribute('width', x.w); img.setAttribute('height', x.h);    // space is reserved, so links land in the right place
+  el.dataset.full = x.kind === 'flip' ? x.frames[0] : x.src; if (x.kind === 'play') el.dataset.sound = '1';
+  el.dataset.when = x.when || '';
+  return el; }
+function quotes(list) { if (!list || !list.length) return null; const box = $(`<div class="quotes"></div>`);
+  list.forEach(q => box.append($(`<div class="quote ${esc(q.who)}"><p>&ldquo;${esc(q.text)}&rdquo;</p><span class="who">${esc(q.who)}</span></div>`))); return box; }
+// ---- prints ----
+const TILT = [-1.8, 1.4, -.8, 2, -1.2]; let tilted = 0, piles = 0;
+function print(x, cls = '') { const f = $(`<figure class="print ${cls}"></figure>`); f.style.setProperty('--t', TILT[tilted++ % TILT.length] + 'deg'); f.style.setProperty('--ar', x.w / x.h); f.append(mediaEl(x)); return f; }
+const solo = x => { const d = $(`<div class="solo"></div>`); d.append(print(x, 'r')); return d; };
+// one collage: every other one of three or more is a single large frame
+function pile(list) { const n = list.length, framed = n > 2 && piles % 2 === 0; if (n > 2) piles++;
+  const el = $(`<div class="pile${framed ? ' framed r' : ''}"></div>`);
+  list.forEach((x, i) => { const size = n === 1 || (i === 0 && (n === 3 || (n > 4 && n % 3 === 1))) ? 'full'
+      : n === 2 || n === 3 || n === 4 || (i < 2 && n % 3 === 2) ? 'half' : '';
+    el.append(print(x, size + (framed ? '' : ' r'))); });
+  return el; }
+// ---- build the page ----
+const main = document.getElementById('main');
+document.title = STORY.title;
+document.querySelector('.draft').hidden = !STORY.draft;
+main.append($(`<header id="open"><p class="six" aria-hidden="true">${STORY.year}</p><h1 class="name">${esc(STORY.title)}<span>${esc(STORY.subtitle)}</span></h1></header>`));
+if (STORY.reel.length) { const reel = $(`<section class="reel"></section>`);        // the year's highlights
+  STORY.reel.forEach(x => { const f = print(x, 'r'); if (x.caption) f.append($(`<figcaption>${esc(x.caption)}</figcaption>`)); reel.append(f); }); main.append(reel); }
+main.append($(`<p class="lede">${esc(STORY.lede)}</p>`));
+const adjust = s => s.picker ? `<a class="adjust" href="${s.picker}">Edit chapter</a>` : '';
+for (const s of STORY.sections) {
+  if (s.trip) main.append($(`<div class="trip" data-month="${s.month}"><h2>${esc(s.trip.title)}</h2><time>${esc(s.trip.dates)}</time></div>`));
+  const sec = $(`<section class="event-block ${s.type}" id="ev-${s.id}" data-month="${s.month}"></section>`);
+  const add = el => { if (el) sec.append(el); };
+  const words = i => add(i.kind === 'quote' ? quotes([i]) : $(`<p class="text">${esc(i.text)}</p>`));
+  const line = l => words({kind: 'line', text: l});
+  try {
+  main.append(sec);
+  if (s.type === 'aside' && s.blocks.length) {
+    // the subject isn't there: one tilted postcard, first photo large
+    const all = s.blocks.flatMap(b => b.type === 'collage' ? b.items : b.type === 'solo' ? [b.media] : b.type === 'scene' ? b.steps.map(x => x.media) : []);
+    const said = s.blocks.filter(b => b.type === 'text').flatMap(b => b.items);
+    add($(`<div class="head"><h2>${esc(s.title)}</h2><time>${esc(s.date)}</time>${adjust(s)}</div>`));    // above the card, so it is clear whose photos these are
+    const card = $(`<div class="card"></div>`); card.append(mediaEl(all[0]));
+    const pair = $(`<div class="pair"></div>`); all.slice(1).forEach(x => pair.append(mediaEl(x))); card.append(pair);
+    [...s.lines, ...said.filter(i => i.kind === 'line').map(i => i.text)].forEach(l => card.append($(`<p>${esc(l)}</p>`))); sec.append(card);
+    add(quotes(said.filter(i => i.kind === 'quote'))); add(quotes(s.quotes));
+    continue; }
+  add($(`<div class="head"><h2>${esc(s.title)}</h2><time>${esc(s.date)}</time>${adjust(s)}</div>`));
+  for (const b of s.blocks) {
+    if (b.type === 'scene') { let last; b.steps.forEach(x => { if (x.cap && x.cap !== last) line(last = x.cap); add(solo(x.media)); }); }
+    else if (b.type === 'text') b.items.forEach(words);
+    else if (b.type === 'solo') { add(solo(b.media)); (b.lines || []).forEach(line); }
+    else add(pile(b.items)); }
+  s.lines.forEach(line);
+  if (!s.blocks.length && !s.lines.length && !s.quotes.length && STORY.draft) add($(`<p class="nophotos">No photos picked yet.</p>`));
+  add(quotes(s.quotes));
+  if (s.closing) { const c = solo(s.closing); c.classList.add('closing'); main.append(c); }
+  } catch (err) { console.error('could not build', s.id, err); }       // one broken event must not stop the rest of the page
+}
+if (STORY.ending === '67') main.append($(`<div class="sixseven" role="button" tabindex="0" aria-label="Six, seven"><span>6</span><span>7</span></div>`));
+else if (STORY.ending) main.append($(`<p class="lede ending-text">${esc(STORY.ending)}</p>`));
+if (STORY.credit) main.append($(`<p class="credit">${esc(STORY.credit)}</p>`));
+// ---- motion ----
+if (!RM) { document.documentElement.classList.add('move');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -6% 0px'});
+  document.querySelectorAll('.r').forEach(x => io.observe(x)); }
+// loops and flipbooks run only on screen
+const live = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), {threshold: .3});
+document.querySelectorAll('main video').forEach(v => live.observe(v));
+const flips = new IntersectionObserver(es => es.forEach(e => e.target.dataset.live = e.isIntersecting ? '1' : ''));
+document.querySelectorAll('img.flip').forEach(im => flips.observe(im));
+let tick = 0;
+if (!RM) setInterval(() => { tick++; document.querySelectorAll('img.flip[data-live="1"]').forEach(im => { const f = JSON.parse(im.dataset.frames); im.src = f[tick % f.length]; }); }, 480);
+// month tag: the section at the top of the screen
+const chrome = document.getElementById('chrome'), monthEl = document.getElementById('month');
+const secs = [...document.querySelectorAll('[data-month]')]; let curMonth = '';
+function monthTick() { let m = ''; for (const s of secs) if (s.getBoundingClientRect().top <= 120) m = s.dataset.month;
+  chrome.classList.toggle('on', !!m);
+  if (m && m !== curMonth) { curMonth = m; monthEl.classList.add('fade'); setTimeout(() => { monthEl.textContent = m; monthEl.classList.remove('fade'); }, 250); } }
+addEventListener('scroll', () => requestAnimationFrame(monthTick), {passive: true}); monthTick();
+const lb = document.getElementById('lb'), lbm = document.getElementById('lbm'); let group = [], gi = 0;
+function show() { const {src, sound} = group[gi]; lbm.innerHTML = /\.mp4$/.test(src) ? `<video src="${src}" autoplay ${sound ? '' : 'loop muted'} playsinline controls></video>` : `<img src="${src}" alt="">`;
+  lb.querySelector('.count').textContent = group.length > 1 ? `${gi + 1} of ${group.length}` : ''; lb.querySelector('.prev').hidden = lb.querySelector('.next').hidden = group.length < 2; }
+function openViewer(t) { const box = t.closest('.pile, .card, .solo, .reel'); if (!box) return;
+  const items = [...box.querySelectorAll('[data-full]')]; group = items.map(i => ({src: i.dataset.full, sound: i.dataset.sound})); gi = items.indexOf(t);
+  show(); lb.classList.add('open'); lb.querySelector('.x').focus(); }
+document.addEventListener('click', e => { const t = e.target.closest('[data-full]'); if (t && !t.closest('#lb')) openViewer(t); });
+document.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('.tile[data-full]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openViewer(t); } });
+const move = d => { gi = (gi + d + group.length) % group.length; show(); };
+lb.querySelector('.prev').onclick = () => move(-1); lb.querySelector('.next').onclick = () => move(1);
+const close = () => { lb.classList.remove('open'); lbm.innerHTML = ''; }; lb.querySelector('.x').onclick = close;
+lb.addEventListener('click', e => { if (e.target === lb || e.target === lbm || e.target.tagName === 'IMG') close(); });
+addEventListener('keydown', e => { if (!lb.classList.contains('open')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); });
+let sx = null; lb.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive: true});
+lb.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1); sx = null; });
+// six seven
+const ss = document.querySelector('.sixseven'); if (ss) { const go = () => { ss.classList.remove('go'); void ss.offsetWidth; ss.classList.add('go'); };
+ss.addEventListener('click', go); ss.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+new IntersectionObserver(es => { if (es[0].isIntersecting && !RM) go(); }, {threshold: .8}).observe(ss); }
+if (location.hash) requestAnimationFrame(() => { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); });
+if (location.hash) requestAnimationFrame(() => { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); });
+</script></body></html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn a folder of photos and videos into a chapter-by-chapter album you can edit on your computer and share with family.">
+  <meta name="theme-color" content="#f7f9fe">
+  <title>Photo Story — Turn your photos into an album</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/bricolage-grotesque-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="container masthead">
+    <a class="brand" href="./index.html">
+      <img src="assets/mark.svg" alt="" width="32" height="32">
+      Photo Story
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="nav-detail" href="#how-it-works">How it works</a>
+      <a class="nav-detail" href="#ai-help">AI help</a>
+      <a class="button button-small button-outline" href="#download">Download</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="container hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">A folder of photos.<br><em>A story to share.</em></h1>
+        <p>Turn a pile of photos and videos into a beautiful album, organized by event and ready for the stories that bring it to life.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#download">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>
+            Get Photo Story
+          </a>
+          <a class="text-link" href="sample/index.html">See a sample album <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="platforms">Free and open source <span>·</span> Mac and Windows</p>
+      </div>
+
+      <figure class="hero-album">
+        <div class="album-frame">
+          <div class="album-toolbar">
+            <span>Example album</span>
+            <a class="album-open" href="sample/index.html" aria-label="Open the sample album">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg>
+            </a>
+          </div>
+          <div class="album-cover">
+            <img src="assets/coast.webp" alt="Terracotta rooftops overlooking a cove on the Portuguese coast" width="768" height="512" fetchpriority="high">
+            <span class="album-date">Portugal · June</span>
+            <div class="cover-caption">
+              <strong>A weekend<br>by the sea</strong>
+            </div>
+          </div>
+          <div class="album-strip">
+            <img src="assets/lunch.webp" alt="" width="768" height="512">
+            <span><strong>The lunch that lasted all afternoon</strong><br>We ordered more bread and stayed until the sun moved off the table.</span>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="container workflow" id="how-it-works" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">From photo folder to family album</h2>
+      <ol class="steps">
+        <li>
+          <h3>Choose a folder</h3>
+          <p>Photo Story groups photos and videos by date or subfolder. It finds duplicates, checks similar shots for blur, and opens a draft with photos already picked.</p>
+        </li>
+        <li>
+          <h3>Make it yours</h3>
+          <p>Pick your favorites, bring back any shot, and move whole groups between chapters. Rename chapters, reorder photos, and add the details you want to remember.</p>
+        </li>
+        <li>
+          <h3>Share the album</h3>
+          <p>Send the album as a ZIP that opens in a browser, even offline. Or <a href="https://github.com/merziyahp/digital-photo-album-generator#optional-website-hosting">host the exported website</a> to share a link.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="ai-section" id="ai-help" aria-labelledby="ai-title">
+      <div class="container ai-layout">
+        <figure class="ai-photo">
+          <img src="assets/lunch.webp" alt="Friends sharing bread and a long outdoor lunch around a white linen table" width="768" height="512" loading="lazy">
+          <figcaption>Some photos come with a story only you can tell.</figcaption>
+        </figure>
+        <div class="ai-copy">
+          <h2 id="ai-title">Tell it in your own words.</h2>
+          <p>Your first draft is ready to edit without AI. If you want help, choose <strong>Start with my story</strong> or <strong>Change design</strong> and copy the prompt into Codex or Claude Code on your computer.</p>
+          <dl class="prompt-examples">
+            <div>
+              <dt>Turn memories into chapters</dt>
+              <dd>“Give our long lunch its own chapter. It was the first time in years we’d all been around the same table.”</dd>
+            </div>
+            <div>
+              <dt>Describe the look you want</dt>
+              <dd>“Make it feel like a travel magazine, with big photos, warm paper, and simple serif headlines.”</dd>
+            </div>
+          </dl>
+          <p class="ai-account">Use your own ChatGPT account in Codex or Claude account in Claude Code. You can review the changes before applying them.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="container download-section" id="download" aria-labelledby="download-title">
+      <div class="download-panel">
+        <div>
+          <h2 id="download-title">Make your first album.</h2>
+          <p>Download the ZIP for your Mac or Windows PC, unzip it, and open Photo Story. Choose your photo folder and your draft opens in your browser.</p>
+        </div>
+        <div class="download-actions">
+          <a class="button button-light" href="https://github.com/merziyahp/digital-photo-album-generator/releases">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>
+            Download on GitHub
+          </a>
+          <a class="text-link" href="https://github.com/merziyahp/digital-photo-album-generator/blob/main/INSTALL.md">Mac and Windows setup <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>Photo Story keeps your original photos on your computer.</p>
+    <a href="https://github.com/merziyahp/digital-photo-album-generator">Photo Story on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>
